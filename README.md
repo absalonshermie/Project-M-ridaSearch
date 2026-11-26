@@ -95,16 +95,6 @@ Levenshtein un error de transposición exige distancia 2, mientras que Damerau l
 * El sondeo cuadrático queda cerca del doble hashing con carga moderada; la ventaja de este último crece con la carga.
 * El insertion sort y el BST con entrada ordenada se limitan por defecto a n ≤ 10,000 en el benchmark (O(n²)).
 
-## Para la ronda sorpresa (20 min)
-Datos sucios → ya hay `parse_text` robusto y `--dedup`. Duplicados → `--dedup` o consulta por CP devuelve todas las filas.
-Tamaño mayor → `--sintetico 1000000`. Nuevo tipo de consulta → agregar un método en `engine.py` y un comando en `cli.py`.
-Cada quien debe poder explicar **por qué** el diseño reacciona así (complejidades en `docs/complejidad.md`).
-
-## Qué sigue (otros entregables)
-* [ ] Correr todo con el CPdescarga.txt oficial y guardar `results/` (CSV + PNG) → alimenta el **reporte técnico** (≤ 6 págs).
-* [ ] **Pitch** (≤ 8 diapositivas, todos hablan; 5 min + 3 min demo + 4 min preguntas).
-* [ ] **Defensa individual** (3 min por persona): elige un módulo y practica explicarlo sin mirar el código.
-* [ ] **Bitácora de IA**: plantilla en `docs/bitacora_ia.md` (ya incluye la generación inicial y la v2 de este repositorio).
 
 ## Estructura
 ```
