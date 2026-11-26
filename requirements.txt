@@ -1,0 +1,2 @@
+# Opcional: solo para generar las gráficas del benchmark
+matplotlib>=3.5
