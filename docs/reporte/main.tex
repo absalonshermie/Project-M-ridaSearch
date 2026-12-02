@@ -1,0 +1,252 @@
+\documentclass[10pt,letterpaper]{article}
+% Reporte técnico MéridaSearch (Equipo 9). Compilar:  python generar_cifras.py && pdflatex main.tex (2 veces)
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage[scaled=0.86]{beramono}
+\usepackage{microtype}
+\usepackage[spanish,es-tabla,es-nodecimaldot]{babel}
+\spanishplainpercent
+\usepackage[margin=1.8cm,top=1.9cm,bottom=1.8cm]{geometry}
+\usepackage{booktabs,tabularx,graphicx,caption,float,enumitem,amssymb}
+\usepackage{xcolor}
+\definecolor{upypurple}{HTML}{501386}
+\definecolor{upygold}{HTML}{D4A017}
+\definecolor{upytext}{HTML}{222222}
+\definecolor{upygrey}{HTML}{555555}
+\usepackage[colorlinks=true,linkcolor=upypurple,citecolor=upypurple,urlcolor=upypurple]{hyperref}
+\captionsetup{font=footnotesize,labelfont={bf,color=upypurple},skip=2pt}
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\large\bfseries\color{upypurple}}{\thesection}{0.5em}{}[{\color{upygold}\titlerule[0.6pt]}]
+\titleformat{\subsection}{\normalfont\normalsize\bfseries\color{upypurple}}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{7pt}{3pt}
+\titlespacing*{\subsection}{0pt}{5pt}{2pt}
+\usepackage{fancyhdr}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{upygold}\leaders\hrule height 0.7pt\hfill}}
+\fancypagestyle{upy}{\fancyhf{}%
+  \fancyhead[L]{\footnotesize\itshape\color{upygrey}Universidad Politécnica de Yucatán}%
+  \fancyhead[R]{\footnotesize\itshape\color{upygrey}MéridaSearch -- Equipo 9}%
+  \fancyfoot[C]{\footnotesize\color{upypurple}\thepage}}
+\pagestyle{upy}
+\setlength{\headheight}{13pt}
+\setlength{\parskip}{2.5pt}\setlength{\parindent}{0pt}
+\setlist{nosep}
+\renewcommand{\arraystretch}{1.08}
+\usepackage{tikz}
+\input{cifras.tex}
+\newcommand{\cod}[1]{\texttt{#1}}
+\newcommand{\sx}{\small}
+
+\begin{document}
+% ---------------------------------------------------------------- Portada estilo UPY
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[upygold] (current page.north west) rectangle ([xshift=29.5pt]current page.south west);
+\end{tikzpicture}%
+\begin{center}
+  \vspace*{-1.2cm}
+  \includegraphics[width=290pt]{logo-upy.png}\\[10pt]
+  {\color{upygold}\rule{250pt}{1.2pt}}\\[0.9cm]
+  \begin{minipage}{0.85\linewidth}\centering
+    {\fontsize{34}{40}\selectfont\bfseries\color{upypurple} MéridaSearch\par}
+  \end{minipage}\\[14pt]
+  {\large\itshape\color{upygrey} Reporte técnico: motor de búsqueda sobre el catálogo postal de México\par}
+  \vspace{0.3cm}
+  {\small\itshape\color{upygrey} Proyecto para Yucatán Data Labs\par}
+  \vspace{0.5cm}
+
+  {\bfseries\color{upypurple} Datos de los autores\par}
+  \vspace{-1pt}{\color{upygold}\rule{200pt}{0.6pt}}\par\vspace{5pt}
+  \renewcommand{\arraystretch}{1.15}
+  {\small\color{upytext}
+  \begin{tabular}{@{}r@{\hspace{10pt}}l@{\hspace{14pt}}l@{}}
+    \textbf{Integrantes:}  & Hugo Benjamín Balam Domínguez       & \textit{Matrícula: 2509022}\\
+    & Luis Gerardo Escalante Velázquez & \textit{Matrícula: por confirmar}\\
+    & Shermie Zacarías Absalón            & \textit{Matrícula: 2509227}\\
+    \textbf{Grupo:}    & \multicolumn{2}{l}{3B}\\
+    \textbf{Equipo:}   & \multicolumn{2}{l}{9}\\
+  \end{tabular}\par}
+  \vspace{0.4cm}
+
+  {\bfseries\color{upypurple} Dirigido a\par}
+  \vspace{-1pt}{\color{upygold}\rule{200pt}{0.6pt}}\par\vspace{5pt}
+  {\small\color{upytext}
+  \begin{tabular}{@{}r@{\hspace{10pt}}l@{}}
+    \textbf{Docente:} & Mtra. Sara\\
+    \textbf{Materia:} & Estructura de Datos\\
+  \end{tabular}\par}
+  \vfill
+  \vspace{0.3cm}
+  {\small\color{upytext} Universidad Politécnica de Yucatán (UPY)\\
+  Mérida, Yucatán, México\\
+  2 de diciembre de 2026\par}
+\end{center}
+\end{titlepage}
+\setcounter{page}{1}
+
+% ---------------------------------------------------------------- Cuerpo
+{\LARGE\bfseries\color{upypurple}MéridaSearch -- Reporte técnico\par}
+{\footnotesize\color{upygrey}Equipo 9 · Proyecto para Yucatán Data Labs · 2 de diciembre de 2026\par}
+
+\section{Resumen y arquitectura}
+Yucatán Data Labs necesita búsquedas rápidas sobre el catálogo postal de México. Su sistema actual revisa todas las filas en cada consulta. Construimos un motor con estructuras de datos propias y lo medimos contra esa fuerza bruta con el catálogo oficial completo (\textbf{159,591 filas cargadas}, 0 descartadas).
+
+Resultados: la consulta por código postal (CP) es hasta \textbf{\cifraCP$\times$ más rápida} (\cifraCPOwn\ ms contra \cifraCPBrute\ ms), el autocompletado alfabético \cifraAuto$\times$, la búsqueda tolerante a errores \cifraFuzzy$\times$ y las consultas por rango \cifraRango$\times$. El punto débil es Top-K, donde nuestro heap solo gana \cifraTop$\times$ (sección 4.3). Son cifras de una sola corrida: en corridas anteriores del mismo benchmark el hash dio entre 768$\times$ y 1,230$\times$, así que comparamos tendencias y no valores exactos.
+
+\textbf{Archivo usado.} \cod{CPdescarga.txt} del Catálogo Nacional de Códigos Postales de Correos de México: 15,757,137 bytes, SHA-256 \cod{4226fff1…01445fe8}, 159,591 filas (159,591 leídas, 0 sucias; con \cod{--dedup} quedan 158,555). El archivo no trae fecha de versión, por lo que lo identificamos por tamaño y huella. Una corrida previa del equipo (26 de noviembre) reportó 159,527 filas; esa cifra \emph{no} coincide con la copia actual y por eso todas las cifras de este reporte se volvieron a medir (\cod{docs/reporte/benchmark\_oficial.csv}).
+
+El motor usa solo la biblioteca estándar de Python. Ninguno de nuestros índices usa \cod{dict}, \cod{set}, \cod{heapq}, \cod{bisect} ni \cod{sorted}; esos solo aparecen en \cod{brute.py}, la línea base. Excepciones, todas fuera de los índices: (1) el cargador (\cod{records.py}) usa un \cod{dict} pequeño para ubicar columnas del encabezado; (2) la búsqueda difusa guarda cada fila de la matriz de edición en una \emph{lista de Python} corta, y los métodos del motor arman sus resultados (\cod{suggest}, \cod{fuzzy\_search}, Top-K) en listas de Python; (3) \cod{normalize} usa \cod{unicodedata} y \cod{str.split}. Nada de esto guarda datos entre consultas.
+
+El motor carga el archivo en nuestro arreglo dinámico y construye índices encima. Cada uno responde una pregunta distinta:
+
+\begin{center}\sx
+\begin{tabularx}{\linewidth}{@{}Xll@{}}\toprule
+Pregunta & Estructura & Módulo\\\midrule
+¿Qué colonias tienen el CP 97000? & Tabla hash, doble hashing & A\\
+¿Qué CP hay entre 97000 y 97299? & Árbol AVL (y un BST simple para comparar) & A\\
+¿Qué colonias empiezan con «cen»? ¿Y «chuburna» con un error? & Trie (autocompletado y búsqueda difusa), por nombre y por palabra & A\\
+Ordenar por estado › municipio › colonia; Top-K & Ordenamientos inserción, mezcla y heap; min-heap & B\\
+¿Qué municipios están a N saltos? ¿Cuál es la ruta más corta? & Grafo: BFS y Dijkstra & C\\
+Deshacer/rehacer; lote de consultas pendientes & Pila y cola circular & D\\\bottomrule
+\end{tabularx}\end{center}
+
+\textbf{Carga de datos sucios.} El cargador detecta UTF-8 o latin-1, salta la línea de aviso del inicio, rellena CP cortos con ceros (\cod{1000}$\to$\cod{01000}), descarta y cuenta filas rotas y puede quitar duplicados (\cod{--dedup}). Es lo primero que usaríamos en la ronda sorpresa. Las 80 pruebas unitarias pasan (unittest y pytest).
+
+\section{Decisiones de diseño}
+\textbf{Almacenamiento (A).} Python no tiene arreglos crudos, así que usamos \cod{[None]*n} solo como bloque fijo de memoria, como un arreglo de C. El crecimiento (duplicar tamaño), los desplazamientos y el buffer circular los programamos nosotros. La Mtra. Sara dejó a libre elección este uso de \cod{[None]*n}.
+
+\textbf{Tabla hash (CP exacto).} Direccionamiento abierto con doble hashing: si dos claves chocan, un segundo hash indica cuánto saltar para hallar un hueco. El tamaño es potencia de 2 y el salto siempre es impar, así se alcanzan todos los huecos. La función es FNV-1a con una mezcla tipo murmur3. Los huecos borrados llevan marca y la tabla crece antes de llenarse más de 60\%. Varias colonias comparten CP, así que cada clave guarda un arreglo de filas. Elegimos doble hashing sobre sondeo lineal y cuadrático tras probar los tres (sección 4.3).
+
+\textbf{Árbol (rangos).} Por defecto un AVL, que se rota para mantenerse balanceado; también conservamos un BST simple para comparar. Todos los recorridos son iterativos (sin recursión).
+
+\textbf{Trie (autocompletado y difusa).} Cada nodo guarda sus hijos ordenados, así el autocompletado sale en orden alfabético sin ordenar. Normalizamos el texto (sin acentos, mayúsculas ni signos): «peñon» encuentra «Peñón». Hay \emph{dos} tries: uno por nombre completo y otro por \textbf{palabra} (``Chuburná de Hidalgo'' $\to$ \cod{chuburna}, \cod{de}, \cod{hidalgo}). El de palabras se construye al arrancar (``Calentando consultas'', unos 4 s) para no cambiar los tiempos del trie principal.
+
+\textbf{Autocompletado: dos consultas distintas.} \cod{autocomplete} devuelve los primeros $k$ nombres en orden \emph{alfabético} y es la que se mide en el benchmark. El comando \cod{auto} de la consola usa \cod{suggest}: recorre todo el subárbol del prefijo y devuelve los $k$ nombres con \emph{más asentamientos} (a igual conteo, alfabético) usando nuestro min-heap. Es más lenta con prefijos cortos (``cen'': $\approx$3$\times$ contra fuerza bruta; ``chub'': $\approx$70$\times$, medido en la consola). Ambas aceptan el filtro \cod{en <estado o municipio>}.
+
+\textbf{Ordenamiento y ranking (B).} Inserción (cuadrático), mezcla (divide y vencerás) y heap sort. Ordenan por estado › municipio › colonia con la posición original como desempate, por lo que los tres dan exactamente la misma salida. Top-K usa un min-heap de tamaño $k$. \textbf{Qué se mide:} el benchmark mide Top-K \emph{por CP} (sobre los $u=$ \tkU\ CP distintos). El comando \cod{top} de la consola, en cambio, rankea por \emph{municipio} por defecto (``\cod{top 5}'' da Hermosillo, Cajeme, Guachochi, León y Juárez, no Mérida); \cod{top 5 cp} es el que corresponde al benchmark, y \cod{top 5 municipio en Yucatán} filtra por estado.
+
+\textbf{Grafo (C).} Cada nodo es un municipio. El archivo no trae coordenadas, así que la vecindad se deduce solo de los CP y \emph{siempre dentro del mismo estado} (la primera versión unía estados distintos con CP consecutivos y daba vecinos absurdos como Mérida--Uxpanapa). Dos reglas: (1) \textbf{zona postal}: los municipios que comparten los tres primeros dígitos del CP (p.\,ej. 973xx) se conectan entre sí; (2) \textbf{contigüidad}: dos municipios con registros consecutivos en el orden por CP y diferencia $\le 300$ se conectan, lo que une zonas vecinas. El peso es $1+|c_A-c_B|$, donde $c$ es el punto medio del rango de CP del municipio; el $+1$ penaliza cada salto extra y hace que ir directo a un vecino de zona cueste menos que dar rodeos. BFS responde ``¿qué municipios están a N saltos?'' con nuestra cola; Dijkstra halla la ruta de menor costo con nuestro min-heap.
+
+\textbf{Historial (D).} Las consultas solo leen datos, así que deshacer/rehacer funciona como Atrás/Adelante del navegador, con dos pilas. Una consulta nueva borra la pila de rehacer. El lote pendiente es una cola circular.
+
+\section{Tabla de complejidad}
+$n$ = filas, $u$ = CP distintos, $k$ = tamaño del resultado o del Top-K, $L$ = largo de un nombre, $|t|$ = largo del texto buscado, $z$ = municipios por zona postal, $V/E$ = nodos/aristas.
+
+\begin{center}\footnotesize
+\begin{tabularx}{\linewidth}{@{}p{3.9cm}XXl@{}}\toprule
+Operación & Promedio & Peor caso & Espacio\\\midrule
+Arreglo dinámico (agregar) & O(1) amortizado & O($n$) al crecer & O($n$)\\
+Hash: poner/obtener/quitar & O(1) & O($n$) & O(capacidad)\\
+BST insertar/buscar & O(log $n$) & O($n$) con entrada ordenada & O($u$)\\
+AVL insertar/buscar & O(log $u$) & O(log $u$) & O($u$)\\
+AVL consulta por rango & O(log $u+k$) & O(log $u+k$) & ---\\
+Trie: insertar & O($L\cdot(\log\sigma+\sigma)$) & igual & O(nodos)\\
+Trie: autocompletar alfabético($p$) & O($|p|$ + nodos visitados) & igual & ---\\
+\cod{suggest}($p$) con ranking & O($|p|$ + subárbol + $m\log k$) & igual & O($m$)\\
+Trie: difusa($t,d$) & O(nodos sin podar $\cdot|t|$) & O(nodos $\cdot|t|$) & O($|t|$) por nivel\\
+Inserción / mezcla / heap sort & O($n^2$) / O($n\log n$) / O($n\log n$) & O($n^2$) (O($n$) si ya ordenado) / igual / igual & O(1) / O($n$) / O(1)\\
+Top-K con min-heap & O($u\log k$) & O($u\log k$) & O($k$)\\
+Pila / cola circular & O(1) & O($n$) al redimensionar & O($n$)\\
+Construir grafo & O($n\log n+\sum z^2$) & --- & O($V+E$)\\
+BFS / Dijkstra & O($V+E$) / O($(V+E)\log V$) & --- & O($V$)\\
+Fuerza bruta (CP, rango, prefijo) / difusa & O($n$) / O($n\cdot L\cdot|t|$) por consulta & --- & ---\\\bottomrule
+\end{tabularx}\end{center}
+En corto: con una tabla hash, buscar suele costar uno o dos sondeos si la tabla no está muy llena; al llenarse, el sondeo lineal empeora mucho más que el doble hashing porque las claves se amontonan. Por eso paramos en 60\% de carga (sección 4.3).
+
+\section{Benchmark}
+Reportamos el tiempo promedio por consulta sobre un lote (con \cod{perf\_counter}) y la memoria pico con \cod{tracemalloc}. Todo sale del catálogo oficial (159,591 filas) con $n=$ 1,000 / 10,000 / 50,000 / completo (\cod{benchmark\_oficial.csv}, generado por \cod{benchmarks/run\_benchmarks.py --memoria}). Es una corrida en una máquina, sin desviación estándar.
+
+\subsection{Índice contra fuerza bruta (ms por consulta: fuerza bruta $\to$ índice)}
+\begin{center}\footnotesize
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Consulta & $n=1{,}000$ & $n=10{,}000$ & $n=50{,}000$ & $n=159{,}591$ & Aceleración\\\midrule
+\filasTabQuery
+\bottomrule\end{tabular}\end{center}
+La fuerza bruta crece en línea recta con $n$ (las irregularidades, p.\,ej. CP exacto en 50,000, son ruido de una sola corrida). El hash se mantiene plano y el trie casi, porque su costo depende del largo del prefijo y no del número de filas (Figura 1). El rango mejora menos porque el resultado crece con $n$. Con $n=1{,}000$ el trie empata con el recorrido: un índice no vale la pena con datos muy chicos.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.49\linewidth]{figuras/cp_exacto.png}\hfill\includegraphics[width=0.49\linewidth]{figuras/rango_300.png}\\
+\includegraphics[width=0.49\linewidth]{figuras/autocompletar.png}\hfill\includegraphics[width=0.49\linewidth]{figuras/fuzzy_d1.png}
+\caption{Fuerza bruta contra índice: CP exacto, rango, autocompletado alfabético y difusa (ms por consulta, ejes log).}
+\end{figure}
+
+\subsection{Costo de construir y cuándo se paga}
+\begin{center}\sx
+\begin{tabular}{@{}lrl@{}}\toprule
+Índice ($n=159{,}591$) & Tiempo de construcción & Consultas para recuperarlo\\\midrule
+Hash & \buildHash\ s & \payHash\\
+AVL & \buildAVL\ s & \payAVL\\
+Trie (por nombre) & \buildTrie\ s & \payTrieAuto\ (autocompletar) / \payTrieFuzzy\ (difusa)\\
+\bottomrule\end{tabular}\end{center}
+El trie es el índice caro: tarda \buildRatio$\times$ más que el hash. Aun así, para la búsqueda difusa se paga en la cuarta consulta, porque un recorrido de fuerza bruta tarda cerca de \bruteFuzzySeg\ s. A eso se suman, al arrancar la consola, el trie de palabras ($\approx$4 s) y el grafo ($\approx$1.5 s); por eso hay un calentamiento antes del primer prompt. Memoria pico al construir los tres índices: \memA\ MB (1,000 filas), \memB\ MB (10,000), \memC\ MB (50,000) y \memD\ MB (completo), casi todo del trie (un objeto por nodo).
+
+\subsection{Ordenamientos, colisiones, Top-K y árboles}
+\textbf{Ordenamientos (segundos).} Inserción es O($n^2$): \insA\ s con 1,000 filas y \insB\ s con 10,000 (\insRatio$\times$ más para 10$\times$ las filas), así que solo se corrió hasta 10,000. Mezcla y heap sort crecen como $n\log n$. Con el catálogo completo, los nuestros son \mergeVsSorted$\times$ (mezcla) y \heapVsSorted$\times$ (heap) más lentos que \cod{sorted()} de Python: es Python puro contra C, no el algoritmo. Desde 50,000 filas el heap sort es el más lento de los nuestros.
+\begin{center}\footnotesize
+\begin{tabular}{@{}rrrrr@{}}\toprule
+$n$ & \cod{sorted()} (C, referencia) & Mezcla propia & Heap propio & Inserción propia\\\midrule
+\filasTabSort
+\bottomrule\end{tabular}\end{center}
+\textbf{Colisiones} (Figura 2; sondeos extra al buscar una clave ausente). Al 60\% de carga, el máximo que permitimos, el doble hashing necesita \colDblSesenta\ sondeos extra, el cuadrático \colQuaSesenta\ y el lineal \colLinSesenta. Al 90\%, el lineal sube a \colLinNoventa\ contra \colDblNoventa\ del doble hashing, y su peor inserción toma \colInsLin\ sondeos contra \colInsDbl. Por eso fijamos la carga máxima en 0.6.
+
+\textbf{Top-K por CP} ($u=$ \tkU). Con $k=10$ el heap tarda \tkHeapTen\ ms, contra \tkMergeTen\ ms de ordenar todo con nuestra mezcla, y usa $\approx$1 KB extra contra \tkMemMerge\ MB. Pero \cod{sorted()} (en C) hace lo mismo en \tkSortedTen\ ms. Con $k=10{,}000$ (cerca de $u$) el heap pierde: \tkHeapBig\ ms contra \tkMergeBig\ ms. El heap solo conviene mientras $k\ll u$. (La consola, con \cod{top} por municipio, recorre solo 2,478 conteos y responde en menos de 1 ms.)
+
+\textbf{Árboles con entrada ordenada.} Insertamos 10,000 claves crecientes. El BST se volvió lista (altura 10,000) y tardó \bstSortedBuild\ s; el AVL quedó en altura \avlSortedH\ y tardó \avlSortedBuild\ s (\avlSortedFast$\times$ más rápido) con \avlRot\ rotaciones, y respondió rangos \rangeRatio$\times$ más rápido (\avlSortedRange\ ms contra \bstSortedRange\ ms). Con entrada aleatoria el BST construye \bstFaster$\times$ más rápido (\bstRandBuild\ s contra \avlRandBuild\ s) pero su altura (\bstRandH) es casi el doble de la del AVL (\avlRandH).
+
+\textbf{Grafo} (catálogo completo): \grafoNota{} (nodos y aristas, solo dentro del mismo estado), construido en \grafoBuild\ s. BFS a 2 y 4 saltos tarda \grafoBFSa\ y \grafoBFSb\ ms; Dijkstra, \grafoDij\ ms por consulta. Con la versión anterior (CP consecutivos entre estados) eran 2,509 aristas. Ejemplo: desde ``Mérida, Yucatán'' hay 15 vecinos a 1 salto (Progreso, Umán, Kanasín, Conkal, Hunucmá…) y 17 municipios a $\le 2$ saltos, todos de Yucatán; la ruta a Valladolid tiene 10 saltos (antes 75).
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.49\linewidth]{figuras/colisiones_fallo.png}\hfill\includegraphics[width=0.49\linewidth]{figuras/topk_k.png}\\
+\includegraphics[width=0.49\linewidth]{figuras/arbol_altura.png}\hfill\includegraphics[width=0.49\linewidth]{figuras/amortizacion.png}
+\caption{Arriba: colisiones (sondeos extra contra carga) y Top-K (ms contra $k$). Abajo: altura de BST y AVL, y consultas necesarias para pagar cada índice.}
+\end{figure}
+
+\section{Boosters elegidos}
+Elegimos dos: el árbol AVL con rotaciones (comparado con el BST simple en la sección 4.3: altura \avlSortedH\ contra 10,000) y la búsqueda difusa con el trie.
+
+Para la difusa bajamos por el trie y guardamos una fila de la tabla de distancia de edición en cada nodo. Si ningún valor de esa fila puede quedar a distancia $\le d$, saltamos toda la rama. Usamos Damerau-Levenshtein (versión OSA), donde intercambiar dos letras vecinas cuesta 1. Como el intercambio mira dos filas atrás, solo podamos cuando el mínimo de la fila $i$ es mayor que $d$ y el de la fila $i-1$ es al menos $d$ (la prueba está en el docstring de \cod{trie.py}; comprobamos el resultado contra fuerza bruta en \cod{tests/}).
+
+\textbf{Por nombre y por palabra.} El nombre completo no basta: ``chuburna'' no es el nombre de ninguna colonia (existen ``Chuburná de Hidalgo'', ``Chuburna Inn''…), por eso la primera versión devolvía 0 resultados y ``merdia'' no hallaba ``Mérida Centro''. Ahora \cod{fuzzy\_search} compara el término con el nombre completo (trie principal) y, si es de una palabra, con cada \emph{palabra} (trie de palabras). Resultados con el catálogo oficial: \cod{fuzzy chuburna} $\to$ la palabra \cod{chuburna} en 30 asentamientos; \cod{fuzzy merdia en Yucatán} $\to$ \cod{merida} (Mérida Centro, CP 97000). Un texto de varias palabras (``merida cenro'') se compara con el nombre completo.
+
+\begin{center}\sx
+\begin{tabular}{@{}lrr@{}}\toprule
+Tipo de error (casos) & Levenshtein clásico & Damerau (elegida)\\\midrule
+Letras intercambiadas (``merdia''$\to$``merida''; \casosTrans) & \recallTransLev\% encontrado con $d=1$ & \recallTransDam\%\\
+Sustitución (\casosSust) & 100\% & 100\%\\\bottomrule
+\end{tabular}\end{center}
+Con el catálogo completo, la difusa por nombre tarda \cifraFuzzyOwn\ ms contra \cifraFuzzyBrute\ ms de la fuerza bruta (benchmark). La difusa por palabra, medida en la consola (una corrida), toma $\approx$4 ms contra $\approx$3 s ($\approx$600$\times$). No implementamos los otros dos boosters (caché LRU e índice en archivo).
+
+\section{Limitaciones y mejoras}
+\begin{center}\footnotesize
+\begin{tabularx}{\linewidth}{@{}XX@{}}\toprule
+Limitación & Qué haríamos\\\midrule
+Top-K: con el catálogo completo el heap apenas iguala a la línea base (\cifraTopOwn\ contra \cifraTopBrute\ ms) y es más lento con $n$ chico, porque \cod{sorted()} y \cod{dict} están escritos en C. & Aceptarlo y reportarlo: medimos cómo crece el tiempo, no la constante. Nuestra ventaja es la escala y la memoria.\\
+El trie por nombre tarda \buildTrie\ s en construirse y usa casi toda la memoria (\memD\ MB); el de palabras suma $\approx$4 s al arrancar. & Un trie comprimido (radix) para tener menos nodos.\\
+El grafo aproxima la vecindad con los CP: no hay aristas entre estados (``Mérida $\to$ Hermosillo'' da ``No hay camino'') y dentro de un estado las rutas largas son casi una cadena. El peso no son kilómetros. & Usar coordenadas o colindancias reales si las conseguimos.\\
+La difusa usa OSA, compara nombre completo o palabra suelta, sin similitud de teclado ni fonética; el \cod{auto} ordenado recorre todo el subárbol del prefijo. & Distancia ponderada; limitar el ranking a un tope de candidatos.\\
+Todo vive en memoria; una sola corrida en una máquina; sin caché LRU ni índice en archivo. & Índice en disco; repetir el benchmark con desviación estándar; caché LRU (hash + lista doble) midiendo aciertos.\\\bottomrule
+\end{tabularx}\end{center}
+\textbf{Ronda sorpresa.} \emph{Datos sucios:} el cargador ya limpia y cuenta filas rotas. \emph{Duplicados:} usar \cod{--dedup}; si no, la consulta por CP devuelve todas las filas. \emph{Más tamaño:} \cod{--sintetico 1000000}; hash y AVL deberían construirse casi en tiempo lineal y el trie será el cuello de botella en tiempo y memoria. \emph{Consulta nueva:} un método en \cod{engine.py} y un comando en \cod{cli.py}.
+
+\section*{Apéndice: bitácora de IA}
+Usamos Claude (Anthropic) como asistente de IA durante el proyecto. La mayor parte de la primera versión del código, de las pruebas y del script de benchmark se generó con Claude a partir de nuestros requisitos; también ayudó con las mejoras posteriores y con este reporte. La tabla registra cada uso (la bitácora completa está en \cod{docs/bitacora\_ia.md}).
+\begin{center}\scriptsize
+\begin{tabularx}{\linewidth}{@{}p{1.45cm}XXX@{}}\toprule
+Fecha & Qué pedimos a Claude & Qué obtuvimos & Qué se verificó\\\midrule
+2026-11-23 & Primera versión del repositorio: módulos A--D, script de benchmark, README y pruebas & Paquete \cod{meridasearch/}, benchmark, documentos y 52 pruebas & 52/52 pruebas pasan\\
+2026-11-24 & Mejoras: difusa con letras intercambiadas (Damerau), Top-K más justo, análisis de cuándo se paga cada índice, comparación de colisiones & Código en \cod{text.py}, \cod{trie.py}, \cod{hashtable.py}, \cod{run\_benchmarks.py}; 10 pruebas nuevas (62) & Poda del trie comprobada contra fuerza bruta; benchmark con el catálogo oficial\\
+2026-11-26 & Escribir el reporte en español desde el repositorio y \cod{benchmark.csv}; ajustarlo a 6 páginas, simplificar el lenguaje y traducirlo al inglés & Texto, tablas y gráficas; reporte final (5 páginas + apéndice) & Números comparados con \cod{benchmark.csv}; 62/62 pruebas; se corrigió la frase sobre el \cod{dict} del cargador\\
+2026-12-02 & Arreglar las consultas de la demo (difusa por palabra, \cod{auto} por frecuencia, \cod{top} por estado), reconstruir el grafo, actualizar README, bitácora y este reporte & Cambios en \cod{engine.py}, \cod{cli.py}, \cod{graph.py}, \cod{brute.py}; 18 pruebas nuevas (80); reporte actualizado & 80/80 pruebas pasan; benchmark vuelto a correr con el catálogo oficial (159,591 filas); salidas de la demo revisadas contra el archivo\\\bottomrule
+\end{tabularx}\end{center}
+\begin{center}\sx
+\begin{tabular}{@{}ll@{}}\toprule
+Integrante & Módulo que explica en la defensa\\\midrule
+Hugo Benjamín Balam Domínguez & Módulo A -- arreglo dinámico y tabla hash; Módulo B -- ordenamientos y Top-K\\
+Shermie Zacarías Absalón & Módulo A -- BST y árbol AVL; Módulo C -- grafo (BFS, Dijkstra)\\
+Luis Gerardo Escalante Velázquez & Módulo A -- trie, autocompletado y difusa; Módulo D -- pila y cola\\\bottomrule
+\end{tabular}\end{center}
+\textbf{Reglas del equipo:} (1) anotar cada uso de IA; (2) nadie entrega código que no pueda explicar; (3) toda cifra del reporte sale de nuestra corrida de \cod{benchmarks/run\_benchmarks.py} con el archivo oficial (aquí: \cod{docs/reporte/benchmark\_oficial.csv}, regenerable con \cod{generar\_cifras.py}).
+
+\textbf{Acceso al repositorio} (incluye el README): \url{https://github.com/absalonshermie/Project-M-ridaSearch.git}
+\end{document}

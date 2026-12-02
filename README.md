@@ -111,6 +111,6 @@ meridasearch/   paquete: linear, hashtable, trees, trie, heap, sorting, graph, h
 tests/          80 pruebas unitarias (stdlib unittest)
 benchmarks/     run_benchmarks.py
 scripts/        make_sample_data.py
-docs/           complejidad.md, bitacora_ia.md
+docs/           complejidad.md, bitacora_ia.md, reporte/ (fuente LaTeX main.tex, reporte_tecnico.pdf, benchmark_oficial.csv, generar_cifras.py)
 data/           coloca aquí CPdescarga.txt (no se versiona)
 ```
