@@ -34,6 +34,8 @@ def main(argv=None):
     t = perf_counter()
     engine = MeridaSearch(records, tree=a.arbol, probing=a.sondeo)
     print("Índices construidos en %.2f s: %s" % (perf_counter() - t, {k: round(v, 2) for k, v in engine.build_times.items()}))
+    print("Calentando consultas (trie de palabras, conteos por municipio, grafo)…")
+    print("Listo en %.2f s." % engine.warm_up())
     shell = Shell(engine)
 
     if a.ejecutar:

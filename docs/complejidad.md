@@ -21,7 +21,7 @@ n = filas, u = CP distintos, k = tamaño del resultado, L = longitud del nombre,
 | Top-K (min-heap de tamaño k) | O(n log k) | O(n log k) | O(k) | vs. ordenar todo O(n log n) |
 | Pila `push/pop`, Cola `enqueue/dequeue` | O(1) | O(n) al redimensionar | O(n) | cola = buffer circular |
 | Undo / redo | O(1) | | | |
-| Construir grafo | O(n log n) | | O(V+E) | ordena por CP y une consecutivos |
+| Construir grafo | O(n log n) | | O(V+E) | ordena por CP; une municipios de la misma zona postal (3 dígitos) y consecutivos, mismo estado |
 | BFS (N saltos) | O(V+E) | | O(V) | cola propia |
 | Dijkstra | O((V+E) log V) | | O(V) | min-heap propio, eliminación perezosa |
 | **Fuerza bruta** (CP / rango / prefijo) | **O(n)** por consulta | | | |

@@ -8,10 +8,11 @@ from .history import BatchQueue, History
 AYUDA = """Consultas (se guardan en el historial):
   cp 97000                    búsqueda exacta por código postal      [tabla hash]
   rango 97000 97299           todos los CP en un rango               [AVL/BST]
-  auto "cent" [n]             autocompletado de colonias             [trie]
-  fuzzy "merdia" [dist] [lev] búsqueda difusa; por defecto Damerau (cuenta transposiciones),
-                              'lev' = Levenshtein clásico                 [trie + edición]
-  top [k] [municipio|cp]      Top-K con más asentamientos            [heap]
+  auto "cent" [n]             autocompletado de colonias, las más frecuentes primero  [trie + heap]
+  fuzzy "merdia" [dist] [lev] búsqueda difusa por nombre entero Y por palabra; por defecto Damerau
+                              (cuenta transposiciones), 'lev' = Levenshtein clásico  [trie + edición]
+  top [k] [municipio|cp]      Top-K con más asentamientos (de todo el país)          [heap]
+  (auto, fuzzy y top aceptan al final:  en Yucatán   para limitar a un estado o municipio)
   orden merge|heap|insercion [n]   ordena por estado>municipio>colonia y muestra n filas
   alcance "Mérida, Yucatán" 2 municipios alcanzables en N saltos     [BFS]
   ruta "Mérida, Yucatán" "Valladolid, Yucatán"   camino más corto     [Dijkstra]
@@ -24,6 +25,17 @@ Control:
 
 def _fmt(r):
     return "  %s  %s (%s) — %s, %s" % (r.cp, r.asenta, r.tipo, r.municipio, r.estado)
+
+
+def _split_place(args):
+    """Separa el filtro opcional 'en <lugar>' del final de los argumentos."""
+    low = [x.lower() for x in args]
+    if "en" in low:
+        i = low.index("en")
+        if i + 1 >= len(args):
+            raise ValueError("uso: ... en <estado o municipio>")
+        return args[:i], " ".join(args[i + 1:])
+    return args, None
 
 
 def _show(recs, limit=10):
@@ -78,29 +90,38 @@ class Shell:
             recs = e.range_cp(a[0], a[1])
             return ["%d asentamientos con CP en [%s, %s]" % (len(recs), a[0], a[1])] + _show(recs)
         if cmd == "auto":
+            a, place = _split_place(a)
             n = int(a[1]) if len(a) > 1 else 10
-            found = e.autocomplete(a[0], n)
-            out = ["%d sugerencia(s) para '%s':" % (len(found), a[0])]
+            found = e.suggest(a[0], n, place)
+            out = ["%d sugerencia(s) para '%s'%s (más frecuentes primero):"
+                   % (len(found), a[0], " en " + place if place else "")]
             for _, recs in found:
-                r = recs[0]
+                r = e.representative(recs)
                 out.append("  %s  (%d, p.ej. CP %s %s, %s)" % (r.asenta, len(recs), r.cp, r.municipio, r.estado))
             return out
         if cmd == "fuzzy":
+            a, place = _split_place(a)
             extra = [x.lower() for x in a[1:]]
             lev = "lev" in extra
             nums = [x for x in extra if x.isdigit()]
             dist = int(nums[0]) if nums else 1
-            found = e.fuzzy(a[0], dist, 15, transpositions=not lev)
-            out = ["%d coincidencia(s) a distancia <= %d (%s) de '%s' (nodos visitados: %d):"
-                   % (len(found), dist, "Levenshtein" if lev else "Damerau", a[0], e.trie.visited)]
-            for _, d, recs in found:
-                out.append("  d=%d  %s  (%d, p.ej. CP %s)" % (d, recs[0].asenta, len(recs), recs[0].cp))
+            found = e.fuzzy_search(a[0], dist, 15, transpositions=not lev, place=place)
+            nodes = e.trie.visited + (e.word_trie.visited if e.trie_words_built else 0)
+            out = ["%d coincidencia(s) a distancia <= %d (%s) de '%s'%s (nodos visitados: %d):"
+                   % (len(found), dist, "Levenshtein" if lev else "Damerau", a[0],
+                      " en " + place if place else "", nodes)]
+            for text, d, recs, kind in found:
+                r = e.representative(recs)
+                what = "palabra '%s'" % text if kind == "palabra" else "nombre '%s'" % r.asenta
+                out.append("  d=%d  %s  en %d asentamiento(s), p.ej. %s (CP %s, %s, %s)"
+                           % (d, what, len(recs), r.asenta, r.cp, r.municipio, r.estado))
             return out
         if cmd == "top":
+            a, place = _split_place(a)
             k = int(a[0]) if a else 10
             by = a[1] if len(a) > 1 else "municipio"
-            return ["Top %d por número de asentamientos (%s):" % (k, by)] + \
-                   ["  %2d. %s — %d" % (i, name, c) for i, (name, c) in enumerate(e.top_k(k, by), 1)]
+            return ["Top %d por número de asentamientos (%s)%s:" % (k, by, " en " + place if place else "")] + \
+                   ["  %2d. %s — %d" % (i, name, c) for i, (name, c) in enumerate(e.top_k(k, by, place), 1)]
         if cmd == "orden":
             alg = a[0] if a else "merge"
             n = int(a[1]) if len(a) > 1 else 10
@@ -174,8 +195,8 @@ class Shell:
         pairs = {
             "cp": (lambda: e.by_cp(rest[0]), lambda: brute.by_cp(rows, rest[0])),
             "rango": (lambda: e.range_cp(rest[0], rest[1]), lambda: brute.range_cp(rows, int(rest[0]), int(rest[1]))),
-            "auto": (lambda: e.autocomplete(rest[0], 10), lambda: brute.autocomplete(rows, rest[0], 10)),
-            "fuzzy": (lambda: e.fuzzy(rest[0], 1), lambda: brute.fuzzy(rows, rest[0], 1)),
+            "auto": (lambda: e.suggest(rest[0], 10), lambda: brute.suggest(rows, rest[0], 10)),
+            "fuzzy": (lambda: e.fuzzy_search(rest[0], 1, None), lambda: brute.fuzzy_search(rows, rest[0], 1)),
         }
         if kind not in pairs:
             raise ValueError("comparar admite: cp, rango, auto, fuzzy")

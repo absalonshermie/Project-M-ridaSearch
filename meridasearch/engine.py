@@ -6,7 +6,7 @@ from .hashtable import HashTable
 from .heap import top_k as heap_top_k
 from .linear import DynamicArray
 from .records import make_key
-from .sorting import ALGORITHMS
+from .sorting import ALGORITHMS, merge_sort
 from .text import normalize
 from .trees import AVLTree, BST
 from .trie import Trie
@@ -24,6 +24,7 @@ class MeridaSearch:
         self._graph = None
         self._name_index = None
         self._muni_items = None
+        self._word_trie = None
         self._build()
 
     # ------------------------------------------------------------------ Módulo A
@@ -78,6 +79,126 @@ class MeridaSearch:
         found = self.trie.fuzzy(normalize(term), max_dist, limit, transpositions)
         return [(w, d, self._fetch(rows)) for w, d, rows in found]
 
+    # ---- búsqueda por PALABRA y ranking (mejoras para la demo) -------------------------
+    @property
+    def word_trie(self):
+        """Segundo trie: una entrada por PALABRA de cada asentamiento ('Chuburná de Hidalgo'
+        -> 'chuburna', 'de', 'hidalgo'). Se construye la primera vez que se usa (o en el
+        calentamiento al arrancar) para no alterar los tiempos/memoria del trie principal."""
+        if self._word_trie is None:
+            t = perf_counter()
+            wt = Trie()
+            recs = self.records
+            for i in range(len(recs)):
+                words = recs[i].norm.split(" ")
+                for k in range(len(words)):
+                    w = words[k]
+                    repeated = False
+                    for m in range(k):               # una palabra repetida cuenta una vez por fila
+                        if words[m] == w:
+                            repeated = True
+                            break
+                    if not repeated:
+                        wt.insert(w, i)
+            self._word_trie = wt
+            self.build_times["trie_palabras"] = perf_counter() - t
+        return self._word_trie
+
+    @property
+    def trie_words_built(self):
+        return self._word_trie is not None
+
+    @staticmethod
+    def _in_place(rec, place_n):
+        return place_n is None or rec.estado_n == place_n or rec.municipio_n == place_n
+
+    def _fetch_in(self, rows, place):
+        """Filas como Records; si `place` (estado o municipio) está dado, solo las de ese lugar."""
+        place_n = normalize(place) if place else None
+        out = []
+        for i in range(len(rows)):
+            r = self.records[rows[i]]
+            if self._in_place(r, place_n):
+                out.append(r)
+        return out
+
+    @staticmethod
+    def representative(recs):
+        """Fila de ejemplo más representativa: del municipio con más coincidencias y, dentro de
+        él, la de nombre más corto (p. ej. 'Mérida Centro' antes que 'Villas de Mérida')."""
+        pos = HashTable(16)
+        counts = DynamicArray()
+        for i in range(len(recs)):
+            k = recs[i].muni_key
+            p = pos.get(k)
+            if p is None:
+                p = len(counts)
+                pos.put(k, p)
+                counts.append(0)
+            counts[p] += 1
+        best_p = 0
+        for p in range(1, len(counts)):
+            if counts[p] > counts[best_p]:           # empate: gana el que apareció primero
+                best_p = p
+        best = None
+        for i in range(len(recs)):
+            r = recs[i]
+            if pos.get(r.muni_key) == best_p and (best is None or len(r.norm) < len(best.norm)):
+                best = r
+        return best
+
+    def suggest(self, prefix, limit=10, place=None):
+        """Autocompletado ORDENADO: de todos los nombres que empiezan con `prefix`, devuelve
+        los `limit` más frecuentes (más asentamientos con ese nombre); a igual frecuencia,
+        orden alfabético. Con `place` solo cuenta ese estado o municipio.
+        Usa el trie para llegar al prefijo y nuestro min-heap (Top-K) para ordenar.
+        Devuelve [(nombre_normalizado, [Record])]."""
+        found = self.trie.autocomplete(normalize(prefix), 1 << 30)
+        cands = []
+        for w, rows in found:
+            recs = self._fetch_in(rows, place)
+            if len(recs):
+                cands.append((w, recs))
+        return heap_top_k(cands, limit, key=lambda c: len(c[1]))
+
+    def fuzzy_search(self, term, max_dist=1, limit=15, transpositions=True, place=None):
+        """Búsqueda difusa completa: compara el término contra el NOMBRE ENTERO del asentamiento
+        (trie principal) y, si el término es una sola palabra, contra cada PALABRA de los nombres
+        (trie de palabras). Así 'chuburna' encuentra 'Chuburná de Hidalgo' y 'merdia' encuentra
+        'Mérida Centro'. Orden: distancia, luego más asentamientos, luego alfabético.
+        Devuelve [(texto, distancia, [Record], 'nombre'|'palabra')]."""
+        t = normalize(term)
+        out = []
+        if t and " " not in t:
+            for w, d, rows in self.word_trie.fuzzy(t, max_dist, None, transpositions):
+                recs = self._fetch_in(rows, place)
+                if len(recs):
+                    out.append((w, d, recs, "palabra"))
+        n_words = len(out)
+        for w, d, rows in self.trie.fuzzy(t, max_dist, None, transpositions):
+            recs = self._fetch_in(rows, place)
+            # un nombre de una sola palabra ya está incluido (con más filas) en la entrada de palabra
+            if len(recs) and not self._has_text(out, w, n_words):
+                out.append((w, d, recs, "nombre"))
+        ordered = merge_sort(out, key=lambda x: (x[1], -len(x[2]), x[0])).to_list()
+        return ordered if limit is None else ordered[:limit]
+
+    @staticmethod
+    def _has_text(results, text, upto):
+        for i in range(upto):
+            if results[i][0] == text:
+                return True
+        return False
+
+    def warm_up(self):
+        """Prepara lo que se construye 'perezosamente' (trie de palabras, conteos por
+        municipio, grafo) para que la primera consulta en vivo no tarde segundos."""
+        t = perf_counter()
+        self.word_trie
+        self._municipality_items()
+        self.graph
+        return perf_counter() - t
+
     # ------------------------------------------------------------------ Módulo B
     def sorted_records(self, algorithm="merge", fields=("estado", "municipio", "asenta")):
         if algorithm not in ALGORITHMS:
@@ -87,7 +208,7 @@ class MeridaSearch:
     def _municipality_items(self):
         if self._muni_items is None:
             pos = HashTable(1024)
-            labels, counts = DynamicArray(), DynamicArray()
+            labels, counts, states = DynamicArray(), DynamicArray(), DynamicArray()
             for i in range(len(self.records)):
                 r = self.records[i]
                 p = pos.get(r.muni_key)
@@ -96,17 +217,31 @@ class MeridaSearch:
                     pos.put(r.muni_key, p)
                     labels.append("%s, %s" % (r.municipio, r.estado))
                     counts.append(0)
+                    states.append(r.estado_n)
                 counts[p] += 1
             self._muni_items = [(labels[i], counts[i]) for i in range(len(labels))]
+            self._muni_states = [states[i] for i in range(len(states))]
         return self._muni_items
 
-    def top_k(self, k=10, by="municipio"):
-        """Top-K con min-heap: municipios con más asentamientos, o CP con más asentamientos."""
+    def top_k(self, k=10, by="municipio", place=None):
+        """Top-K con min-heap: municipios con más asentamientos (en TODO el país, no solo en
+        Mérida), o CP con más asentamientos. `place` limita a un estado (p. ej. 'Yucatán')."""
+        place_n = normalize(place) if place else None
         if by == "cp":
-            items = [(cp, len(rows)) for cp, rows in self.cp_index.items()]
+            items = []
+            for cp, rows in self.cp_index.items():
+                if place_n is None:
+                    items.append((cp, len(rows)))
+                else:
+                    n = len(self._fetch_in(rows, place))
+                    if n:
+                        items.append((cp, n))
             return heap_top_k(items, k, key=lambda it: (it[1], -int(it[0])))
         if by == "municipio":
-            return heap_top_k(self._municipality_items(), k, key=lambda it: it[1])
+            items = self._municipality_items()
+            if place_n is not None:
+                items = [items[i] for i in range(len(items)) if self._muni_states[i] == place_n]
+            return heap_top_k(items, k, key=lambda it: it[1])
         raise ValueError("'por' debe ser 'municipio' o 'cp'")
 
     # ------------------------------------------------------------------ Módulo C

@@ -2,14 +2,12 @@
 
 MODELO (justificación para el reporte)
   Nodo   = municipio (clave "municipio|estado").
-  Arista = dos municipios son vecinos si en el catálogo ORDENADO por código postal hay
-           registros consecutivos de ambos. Los CP se asignan por zonas geográficas
-           contiguas, así que la adyacencia en el orden de CP aproxima la vecindad física
-           (el catálogo no trae coordenadas). Se ignoran saltos mayores a `max_gap`.
-  Peso   = 1 + (menor diferencia numérica de CP observada entre ambos municipios).
-           Menor peso = zonas postales más pegadas = más "cercanos".
-  Limitación: es una aproximación; municipios vecinos sin CP consecutivos pueden quedar sin
-           arista, y el peso no es distancia real en km.
+  Arista = vecindad deducida SOLO de los CP (el catálogo no trae coordenadas), siempre dentro del
+           MISMO ESTADO: (1) misma zona postal (3 primeros dígitos del CP) y (2) registros
+           consecutivos en el orden por CP con diferencia <= `max_gap`.
+  Peso   = 1 + |centro de CP de A - centro de CP de B| (centro = punto medio del rango de CP).
+  Uso    = `alcance` (BFS: municipios a <= N saltos) y `ruta` (Dijkstra: camino de menor costo).
+  Limitación: es una aproximación; no hay aristas entre estados y el peso no es distancia en km.
 """
 from .hashtable import HashTable
 from .heap import MinHeap
@@ -123,16 +121,65 @@ class Graph:
 
 
 def build_municipality_graph(records, max_gap=300):
+    """Construye el grafo de municipios SOLO con datos del catálogo (no hay coordenadas).
+
+    Dos reglas de vecindad, ambas restringidas al MISMO ESTADO (CP de estados distintos que
+    quedan juntos en el orden numérico no son vecinos reales: antes salía Mérida–Uxpanapa):
+      1. ZONA POSTAL: los municipios que comparten los 3 primeros dígitos del CP (p. ej. 973xx)
+         pertenecen a la misma zona de reparto, así que se conectan entre sí.
+      2. CONTIGÜIDAD: dos municipios con registros consecutivos en el orden por CP y
+         diferencia <= max_gap se conectan (esto une zonas vecinas).
+    Peso = 1 + |centro de CP de A - centro de CP de B|, donde el "centro" de un municipio es
+    el punto medio de su rango de CP. Como es una distancia sobre una recta, ir directo a un
+    vecino de zona cuesta menos que dar rodeos; el +1 penaliza cada salto extra.
+    Si una pareja cumple varias reglas se conserva la arista de MENOR peso.
+    """
     g = Graph()
     ordered = merge_sort(records, key=lambda r: r.cp_int)
-    prev_rec = None
-    prev_node = -1
-    for i in range(len(ordered)):
+    n = len(ordered)
+
+    lo, hi = DynamicArray(), DynamicArray()          # rango de CP por nodo (mismo índice)
+    for i in range(n):
         r = ordered[i]
         node = g.add_node(r.muni_key, "%s, %s" % (r.municipio, r.estado))
-        if prev_rec is not None and node != prev_node:
-            gap = r.cp_int - prev_rec.cp_int
-            if gap <= max_gap:
-                g.add_edge(prev_node, node, 1 + gap)
+        if node == len(lo):
+            lo.append(r.cp_int)
+            hi.append(r.cp_int)
+        else:
+            hi[node] = r.cp_int                      # orden creciente: el último es el máximo
+
+    def weight(a, b):
+        d = (lo[a] + hi[a]) - (lo[b] + hi[b])        # = 2 * diferencia de centros
+        return 1 + (d if d >= 0 else -d) // 2
+
+    # Regla 2: contigüidad dentro del mismo estado
+    prev_rec, prev_node = None, -1
+    for i in range(n):
+        r = ordered[i]
+        node = g.node_id(r.muni_key)
+        if prev_rec is not None and node != prev_node and r.estado_n == prev_rec.estado_n \
+                and r.cp_int - prev_rec.cp_int <= max_gap:
+            g.add_edge(prev_node, node, weight(prev_node, node))
         prev_rec, prev_node = r, node
+
+    # Regla 1: zona postal (mismo estado + mismos 3 primeros dígitos) -> clique
+    i = 0
+    while i < n:
+        zone, state = ordered[i].cp[:3], ordered[i].estado_n
+        members = DynamicArray()                     # nodos distintos de la zona
+        j = i
+        while j < n and ordered[j].cp[:3] == zone and ordered[j].estado_n == state:
+            node = g.node_id(ordered[j].muni_key)
+            seen = False
+            for m in range(len(members)):
+                if members[m] == node:
+                    seen = True
+                    break
+            if not seen:
+                members.append(node)
+            j += 1
+        for a in range(len(members)):
+            for b in range(a + 1, len(members)):
+                g.add_edge(members[a], members[b], weight(members[a], members[b]))
+        i = j
     return g

@@ -25,7 +25,7 @@ python -m meridasearch --datos data/CPdescarga.txt          # consola interactiv
 python -m meridasearch --sintetico 150000                   # lo mismo, con datos de prueba
 python -m meridasearch --sintetico 20000 -e "cp 97000" -e "rango 97000 97299" -e 'auto "cen"'
 
-# 2. Pruebas unitarias (62 casos; también corren con pytest)
+# 2. Pruebas unitarias (80 casos; también corren con pytest)
 python -m unittest discover -s tests -t . -v
 
 # 3. Benchmark (escribe results/benchmark.csv y una gráfica PNG por experimento)
@@ -57,9 +57,17 @@ colisiones del índice hash; por defecto `double`), `--dedup` (elimina duplicado
   transposición mira dos filas atrás, la poda exige `min(fila i) > d` **y** `min(fila i-1) ≥ d` (demostrado en el
   docstring de `trie.py` y validado contra fuerza bruta en `tests/test_mejoras.py`). `lev` en la consola usa Levenshtein clásico.
 * **Ordenamientos**: tupla de clave + posición original ⇒ los tres producen exactamente la misma salida (estables).
-* **Grafo** (justificación en `graph.py`): nodo = municipio; arista = municipios con registros **consecutivos en el
-  catálogo ordenado por CP** (los CP se asignan por zonas contiguas, y el archivo no trae coordenadas); peso = 1 + menor
-  diferencia numérica de CP. Se ignoran saltos > 300 CP.
+* **Grafo** (justificación en `graph.py`): nodo = municipio. El archivo no trae coordenadas, así que la vecindad se deduce
+  solo de los CP y **siempre dentro del mismo estado** (antes se unían estados distintos con CP consecutivos y salían
+  vecinos absurdos como Mérida–Uxpanapa). Dos reglas: (1) **zona postal**: municipios que comparten los 3 primeros dígitos
+  del CP (p. ej. 973xx) se conectan entre sí; (2) **contigüidad**: registros consecutivos en el orden por CP con
+  diferencia ≤ 300 unen zonas vecinas. Peso = 1 + |centro de CP de A − centro de CP de B| (centro = punto medio de su rango).
+  Para qué sirve: `alcance` (BFS) responde "¿qué municipios quedan a ≤ N saltos?" y `ruta` (Dijkstra) "¿cuál es el camino
+  de menor costo entre dos municipios?".
+* **Búsqueda por palabra y ranking**: además del trie por nombre entero, hay un trie de **palabras** (se construye al
+  arrancar, "Calentando…"). `fuzzy` busca contra el nombre entero y contra cada palabra ("chuburna" → "Chuburná de Hidalgo",
+  "merdia" → "Mérida Centro"); `auto` ordena las sugerencias por número de asentamientos con ese nombre (luego alfabético).
+  `auto`, `fuzzy` y `top` aceptan `en Yucatán` (estado o municipio) al final.
 * **Historial**: las consultas son de solo lectura, por lo que undo/redo funciona como "Atrás/Adelante" del navegador;
   una consulta nueva invalida la pila de rehacer.
 * **Carga robusta**: detecta UTF-8/latin-1, salta la línea de aviso, rellena CP con ceros (`1000`→`01000`), descarta y
@@ -87,9 +95,10 @@ Levenshtein un error de transposición exige distancia 2, mientras que Damerau l
 * Los ordenamientos propios son 3–7× más lentos que `sorted()` (que está en C). Es esperable: se compara el **crecimiento**
   al subir n, no la constante. En Top-K, el heap casi no gana a la línea base por la misma razón.
 * El trie consume bastante memoria (un objeto por nodo); mejora posible: trie comprimido (radix).
-* El grafo aproxima la vecindad; municipios vecinos sin CP consecutivos pueden quedar sin arista.
+* El grafo aproxima la vecindad con los CP: no cruza estados (no hay camino entre estados distintos) y dentro de un estado
+  la parte interior es casi una cadena, así que rutas largas dan muchos saltos.
 * Fuzzy usa Damerau en su variante **OSA** (no la Damerau-Levenshtein irrestricta: no permite editar una subcadena ya
-  transpuesta); solo distancia por palabra completa de colonia, sin ponderar teclado ni fonética.
+  transpuesta); distancia por nombre entero o por palabra completa, sin ponderar teclado ni fonética.
 * Top-K: `sorted()` de Python (en C) sigue siendo más rápido que nuestro heap; la ventaja del heap es asintótica (k pequeño)
   y de memoria, y desaparece cuando k es comparable al número de CP distintos.
 * El sondeo cuadrático queda cerca del doble hashing con carga moderada; la ventaja de este último crece con la carga.
@@ -99,7 +108,7 @@ Levenshtein un error de transposición exige distancia 2, mientras que Damerau l
 ## Estructura
 ```
 meridasearch/   paquete: linear, hashtable, trees, trie, heap, sorting, graph, history, records, engine, cli, brute, synthetic
-tests/          62 pruebas unitarias (stdlib unittest)
+tests/          80 pruebas unitarias (stdlib unittest)
 benchmarks/     run_benchmarks.py
 scripts/        make_sample_data.py
 docs/           complejidad.md, bitacora_ia.md

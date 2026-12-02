@@ -32,9 +32,10 @@ class TestEngineVsBruteForce(unittest.TestCase):
     def test_top_k(self):
         e = engine()
         self.assertEqual([(cp, n) for cp, n in e.top_k(5, "cp")], brute.top_k_cp(e.record_list, 5))
-        top = e.top_k(3, "municipio")
-        self.assertEqual(top[0][0], "Mérida, Yucatán")
-        self.assertTrue(top[0][1] >= top[1][1] >= top[2][1])
+        # independiente de los datos: se compara contra fuerza bruta (no se asume que gane Mérida)
+        top = e.top_k(5, "municipio")
+        self.assertEqual(top, brute.top_k_municipio(e.record_list, 5))
+        self.assertTrue(all(top[i][1] >= top[i + 1][1] for i in range(len(top) - 1)))
         with self.assertRaises(ValueError):
             e.top_k(3, "xx")
 
