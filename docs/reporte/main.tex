@@ -1,12 +1,12 @@
 \documentclass[10pt,letterpaper]{article}
-% Reporte técnico MéridaSearch (Equipo 9). Compilar:  python generar_cifras.py && pdflatex main.tex (2 veces)
+% MéridaSearch technical report (Team 9), English version.
+% Build:  python generar_figuras.py && python generar_cifras.py && pdflatex main.tex (twice)
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{mathptmx}
 \usepackage[scaled=0.86]{beramono}
 \usepackage{microtype}
-\usepackage[spanish,es-tabla,es-nodecimaldot]{babel}
-\spanishplainpercent
+\usepackage[english]{babel}
 \usepackage[margin=1.8cm,top=1.9cm,bottom=1.8cm]{geometry}
 \usepackage{booktabs,tabularx,graphicx,caption,float,enumitem,amssymb}
 \usepackage{xcolor}
@@ -25,7 +25,7 @@
 \renewcommand{\headrule}{\hbox to\headwidth{\color{upygold}\leaders\hrule height 0.7pt\hfill}}
 \fancypagestyle{upy}{\fancyhf{}%
   \fancyhead[L]{\footnotesize\itshape\color{upygrey}Universidad Politécnica de Yucatán}%
-  \fancyhead[R]{\footnotesize\itshape\color{upygrey}MéridaSearch -- Equipo 9}%
+  \fancyhead[R]{\footnotesize\itshape\color{upygrey}MéridaSearch -- Team 9}%
   \fancyfoot[C]{\footnotesize\color{upypurple}\thepage}}
 \pagestyle{upy}
 \setlength{\headheight}{13pt}
@@ -38,7 +38,7 @@
 \newcommand{\sx}{\small}
 
 \begin{document}
-% ---------------------------------------------------------------- Portada estilo UPY
+% ---------------------------------------------------------------- UPY-style cover page
 \begin{titlepage}
 \thispagestyle{empty}
 \begin{tikzpicture}[remember picture,overlay]
@@ -51,202 +51,202 @@
   \begin{minipage}{0.85\linewidth}\centering
     {\fontsize{34}{40}\selectfont\bfseries\color{upypurple} MéridaSearch\par}
   \end{minipage}\\[14pt]
-  {\large\itshape\color{upygrey} Reporte técnico: motor de búsqueda sobre el catálogo postal de México\par}
+  {\large\itshape\color{upygrey} Technical report: a search engine over Mexico's postal code catalog\par}
   \vspace{0.3cm}
-  {\small\itshape\color{upygrey} Proyecto para Yucatán Data Labs\par}
+  {\small\itshape\color{upygrey} Project for Yucatán Data Labs\par}
   \vspace{0.5cm}
 
-  {\bfseries\color{upypurple} Datos de los autores\par}
+  {\bfseries\color{upypurple} Authors\par}
   \vspace{-1pt}{\color{upygold}\rule{200pt}{0.6pt}}\par\vspace{5pt}
   \renewcommand{\arraystretch}{1.15}
   {\small\color{upytext}
   \begin{tabular}{@{}r@{\hspace{10pt}}l@{\hspace{14pt}}l@{}}
-    \textbf{Integrantes:}  & Hugo Benjamín Balam Domínguez       & \textit{Matrícula: 2509022}\\
-    & Luis Gerardo Escalante Velázquez & \textit{Matrícula: por confirmar}\\
-    & Shermie Zacarías Absalón            & \textit{Matrícula: 2509227}\\
-    \textbf{Grupo:}    & \multicolumn{2}{l}{3B}\\
-    \textbf{Equipo:}   & \multicolumn{2}{l}{9}\\
+    \textbf{Members:}  & Hugo Benjamín Balam Domínguez       & \textit{Student ID: 2509022}\\
+    & Luis Gerardo Escalante Velázquez & \textit{Student ID: 2509074}\\
+    & Shermie Zacarías Absalón            & \textit{Student ID: 2509227}\\
+    \textbf{Group:}    & \multicolumn{2}{l}{3B}\\
+    \textbf{Team:}     & \multicolumn{2}{l}{9}\\
   \end{tabular}\par}
   \vspace{0.4cm}
 
-  {\bfseries\color{upypurple} Dirigido a\par}
+  {\bfseries\color{upypurple} Submitted to\par}
   \vspace{-1pt}{\color{upygold}\rule{200pt}{0.6pt}}\par\vspace{5pt}
   {\small\color{upytext}
   \begin{tabular}{@{}r@{\hspace{10pt}}l@{}}
-    \textbf{Docente:} & Mtra. Sara\\
-    \textbf{Materia:} & Estructura de Datos\\
+    \textbf{Instructor:} & Mtra. Sara Jeannette Carrillo Ruiz\\
+    \textbf{Course:} & Data Structures (\textit{Estructura de Datos})\\
   \end{tabular}\par}
   \vfill
   \vspace{0.3cm}
   {\small\color{upytext} Universidad Politécnica de Yucatán (UPY)\\
-  Mérida, Yucatán, México\\
-  2 de diciembre de 2026\par}
+  Mérida, Yucatán, Mexico\\
+  December 2, 2026\par}
 \end{center}
 \end{titlepage}
 \setcounter{page}{1}
 
-% ---------------------------------------------------------------- Cuerpo
-{\LARGE\bfseries\color{upypurple}MéridaSearch -- Reporte técnico\par}
-{\footnotesize\color{upygrey}Equipo 9 · Proyecto para Yucatán Data Labs · 2 de diciembre de 2026\par}
+% ---------------------------------------------------------------- Body
+{\LARGE\bfseries\color{upypurple}MéridaSearch -- Technical Report\par}
+{\footnotesize\color{upygrey}Team 9 · Project for Yucatán Data Labs · December 2, 2026\par}
 
-\section{Resumen y arquitectura}
-Yucatán Data Labs necesita búsquedas rápidas sobre el catálogo postal de México. Su sistema actual revisa todas las filas en cada consulta. Construimos un motor con estructuras de datos propias y lo medimos contra esa fuerza bruta con el catálogo oficial completo (\textbf{159,591 filas cargadas}, 0 descartadas).
+\section{Summary and architecture}
+Yucatán Data Labs needs fast searches over Mexico's postal code catalog. Their current system checks every row for every query. We built an engine with our own data structures and measured it against that brute-force approach on the full official catalog (\textbf{159,591 rows loaded}, none discarded).
 
-Resultados: la consulta por código postal (CP) es hasta \textbf{\cifraCP$\times$ más rápida} (\cifraCPOwn\ ms contra \cifraCPBrute\ ms), el autocompletado alfabético \cifraAuto$\times$, la búsqueda tolerante a errores \cifraFuzzy$\times$ y las consultas por rango \cifraRango$\times$. El punto débil es Top-K, donde nuestro heap solo gana \cifraTop$\times$ (sección 4.3). Son cifras de una sola corrida: en corridas anteriores del mismo benchmark el hash dio entre 768$\times$ y 1,230$\times$, así que comparamos tendencias y no valores exactos.
+The results: the postal code (CP) lookup is up to \textbf{\cifraCP$\times$ faster} (\cifraCPOwn\ ms vs.\ \cifraCPBrute\ ms), alphabetical autocomplete is \cifraAuto$\times$ faster, typo-tolerant search is \cifraFuzzy$\times$ faster and range queries are \cifraRango$\times$ faster. The one weak spot is Top-K, where our heap is only \cifraTop$\times$ faster (section 4.3). These come from a single run: in earlier runs of the same benchmark the hash lookup ranged from 768$\times$ to 1,230$\times$, so we compare trends, not exact values.
 
-\textbf{Archivo usado.} \cod{CPdescarga.txt} del Catálogo Nacional de Códigos Postales de Correos de México: 15,757,137 bytes, SHA-256 \cod{4226fff1…01445fe8}, 159,591 filas (159,591 leídas, 0 sucias; con \cod{--dedup} quedan 158,555). El archivo no trae fecha de versión, por lo que lo identificamos por tamaño y huella. Una corrida previa del equipo (26 de noviembre) reportó 159,527 filas; esa cifra \emph{no} coincide con la copia actual y por eso todas las cifras de este reporte se volvieron a medir (\cod{docs/reporte/benchmark\_oficial.csv}).
+\textbf{File used.} \cod{CPdescarga.txt} from Correos de México's National Postal Code Catalog: 15,757,137 bytes, SHA-256 starting \cod{4226fff1} and ending \cod{01445fe8}, 159,591 rows (159,591 read, 0 dirty; with \cod{--dedup} 158,555 remain). The file carries no version date, so we identify it by size and hash. An earlier team run (November 26) reported 159,527 rows; that figure does \emph{not} match the current copy, which is why every number in this report was measured again (see \cod{benchmark\_oficial.csv}).
 
-El motor usa solo la biblioteca estándar de Python. Ninguno de nuestros índices usa \cod{dict}, \cod{set}, \cod{heapq}, \cod{bisect} ni \cod{sorted}; esos solo aparecen en \cod{brute.py}, la línea base. Excepciones, todas fuera de los índices: (1) el cargador (\cod{records.py}) usa un \cod{dict} pequeño para ubicar columnas del encabezado; (2) la búsqueda difusa guarda cada fila de la matriz de edición en una \emph{lista de Python} corta, y los métodos del motor arman sus resultados (\cod{suggest}, \cod{fuzzy\_search}, Top-K) en listas de Python; (3) \cod{normalize} usa \cod{unicodedata} y \cod{str.split}. Nada de esto guarda datos entre consultas.
+The engine uses only the Python standard library. None of our indexes uses \cod{dict}, \cod{set}, \cod{heapq}, \cod{bisect} or \cod{sorted}; those appear only in \cod{brute.py}, the baseline we compare against. Exceptions, all outside the indexes: (1) the file loader (\cod{records.py}) uses a tiny \cod{dict} to map header column names to positions; (2) fuzzy search keeps each row of the edit-distance table in a short \emph{Python list}, and the engine methods build their return values (\cod{suggest}, \cod{fuzzy\_search}, Top-K) as Python lists; (3) \cod{normalize} uses \cod{unicodedata} and \cod{str.split}. None of this stores data between queries.
 
-El motor carga el archivo en nuestro arreglo dinámico y construye índices encima. Cada uno responde una pregunta distinta:
+The engine loads the file into our own dynamic array and builds indexes on top of it. Each one answers a different question:
 
 \begin{center}\sx
 \begin{tabularx}{\linewidth}{@{}Xll@{}}\toprule
-Pregunta & Estructura & Módulo\\\midrule
-¿Qué colonias tienen el CP 97000? & Tabla hash, doble hashing & A\\
-¿Qué CP hay entre 97000 y 97299? & Árbol AVL (y un BST simple para comparar) & A\\
-¿Qué colonias empiezan con «cen»? ¿Y «chuburna» con un error? & Trie (autocompletado y búsqueda difusa), por nombre y por palabra & A\\
-Ordenar por estado › municipio › colonia; Top-K & Ordenamientos inserción, mezcla y heap; min-heap & B\\
-¿Qué municipios están a N saltos? ¿Cuál es la ruta más corta? & Grafo: BFS y Dijkstra & C\\
-Deshacer/rehacer; lote de consultas pendientes & Pila y cola circular & D\\\bottomrule
+Question & Structure & Module\\\midrule
+Which neighborhoods have CP 97000? & Hash table, double hashing & A\\
+Which CPs are between 97000 and 97299? & AVL tree (plus a plain BST to compare) & A\\
+Which neighborhoods start with ``cen''? What about ``chuburna'' with a typo? & Trie (autocomplete and fuzzy search), by name and by word & A\\
+Sort by state › municipality › neighborhood; Top-K & Insertion, merge and heap sort; min-heap & B\\
+Which municipalities are within N hops? What is the shortest route? & Graph: BFS and Dijkstra & C\\
+Undo/redo; batch of pending queries & Stack and circular queue & D\\\bottomrule
 \end{tabularx}\end{center}
 
-\textbf{Carga de datos sucios.} El cargador detecta UTF-8 o latin-1, salta la línea de aviso del inicio, rellena CP cortos con ceros (\cod{1000}$\to$\cod{01000}), descarta y cuenta filas rotas y puede quitar duplicados (\cod{--dedup}). Es lo primero que usaríamos en la ronda sorpresa. Las 80 pruebas unitarias pasan (unittest y pytest).
+\textbf{Loading dirty data.} The loader detects UTF-8 or latin-1, skips the warning line at the top of the file, pads short CPs with zeros (\cod{1000}$\to$\cod{01000}), drops and counts broken rows, and can remove duplicates (\cod{--dedup}). This is the first thing we would use in the surprise round. All 80 unit tests pass (unittest and pytest).
 
-\section{Decisiones de diseño}
-\textbf{Almacenamiento (A).} Python no tiene arreglos crudos, así que usamos \cod{[None]*n} solo como bloque fijo de memoria, como un arreglo de C. El crecimiento (duplicar tamaño), los desplazamientos y el buffer circular los programamos nosotros. La Mtra. Sara dejó a libre elección este uso de \cod{[None]*n}.
+\section{Design decisions}
+\textbf{Storage (A).} Python has no raw arrays, so we use \cod{[None]*n} only as a fixed block of memory, like a C array. We wrote the growth (doubling the size), the shifting and the circular buffer ourselves. Professor Sara Carrillo left this use of \cod{[None]*n} to our free choice.
 
-\textbf{Tabla hash (CP exacto).} Direccionamiento abierto con doble hashing: si dos claves chocan, un segundo hash indica cuánto saltar para hallar un hueco. El tamaño es potencia de 2 y el salto siempre es impar, así se alcanzan todos los huecos. La función es FNV-1a con una mezcla tipo murmur3. Los huecos borrados llevan marca y la tabla crece antes de llenarse más de 60\%. Varias colonias comparten CP, así que cada clave guarda un arreglo de filas. Elegimos doble hashing sobre sondeo lineal y cuadrático tras probar los tres (sección 4.3).
+\textbf{Hash table (exact CP).} We use open addressing with double hashing: when two keys collide, a second hash tells us how far to jump to find a free slot. The table size is a power of 2 and the jump is always odd, so every slot can be reached. The hash function is FNV-1a with a murmur3-style mixing step. Deleted slots get a marker, and the table grows before it is more than 60\% full. Several neighborhoods share one CP, so each key stores an array of rows. We chose double hashing over linear and quadratic probing after testing all three (section 4.3).
 
-\textbf{Árbol (rangos).} Por defecto un AVL, que se rota para mantenerse balanceado; también conservamos un BST simple para comparar. Todos los recorridos son iterativos (sin recursión).
+\textbf{Tree (ranges).} Our default is an AVL tree, which rotates itself to stay balanced; we also kept a plain BST for comparison. All traversals are iterative (no recursion).
 
-\textbf{Trie (autocompletado y difusa).} Cada nodo guarda sus hijos ordenados, así el autocompletado sale en orden alfabético sin ordenar. Normalizamos el texto (sin acentos, mayúsculas ni signos): «peñon» encuentra «Peñón». Hay \emph{dos} tries: uno por nombre completo y otro por \textbf{palabra} (``Chuburná de Hidalgo'' $\to$ \cod{chuburna}, \cod{de}, \cod{hidalgo}). El de palabras se construye al arrancar (``Calentando consultas'', unos 4 s) para no cambiar los tiempos del trie principal.
+\textbf{Trie (autocomplete and fuzzy search).} Each node keeps its children in sorted order, so autocomplete returns results in alphabetical order without extra sorting. We normalize the text (no accents, capitals or punctuation), so ``peñon'' finds ``Peñón''. There are \emph{two} tries: one over the full name and one over individual \textbf{words} (``Chuburná de Hidalgo'' $\to$ \cod{chuburna}, \cod{de}, \cod{hidalgo}). The word trie is built at startup (``warming up'', about 4 s) so the main trie's timings are not affected.
 
-\textbf{Autocompletado: dos consultas distintas.} \cod{autocomplete} devuelve los primeros $k$ nombres en orden \emph{alfabético} y es la que se mide en el benchmark. El comando \cod{auto} de la consola usa \cod{suggest}: recorre todo el subárbol del prefijo y devuelve los $k$ nombres con \emph{más asentamientos} (a igual conteo, alfabético) usando nuestro min-heap. Es más lenta con prefijos cortos (``cen'': $\approx$3$\times$ contra fuerza bruta; ``chub'': $\approx$70$\times$, medido en la consola). Ambas aceptan el filtro \cod{en <estado o municipio>}.
+\textbf{Autocomplete: two different queries.} \cod{autocomplete} returns the first $k$ names in \emph{alphabetical} order and is the one measured in the benchmark. The console command \cod{auto} uses \cod{suggest}: it walks the whole subtree under the prefix and returns the $k$ names with the \emph{most settlements} (ties broken alphabetically) using our min-heap. It is slower for short prefixes (``cen'': $\approx$3$\times$ vs.\ brute force; ``chub'': $\approx$70$\times$, measured in the console). Both accept the filter \cod{en <state or municipality>} (``in'').
 
-\textbf{Ordenamiento y ranking (B).} Inserción (cuadrático), mezcla (divide y vencerás) y heap sort. Ordenan por estado › municipio › colonia con la posición original como desempate, por lo que los tres dan exactamente la misma salida. Top-K usa un min-heap de tamaño $k$. \textbf{Qué se mide:} el benchmark mide Top-K \emph{por CP} (sobre los $u=$ \tkU\ CP distintos). El comando \cod{top} de la consola, en cambio, rankea por \emph{municipio} por defecto (``\cod{top 5}'' da Hermosillo, Cajeme, Guachochi, León y Juárez, no Mérida); \cod{top 5 cp} es el que corresponde al benchmark, y \cod{top 5 municipio en Yucatán} filtra por estado.
+\textbf{Sorting and ranking (B).} We implemented insertion sort (quadratic), merge sort (divide and conquer) and heap sort (heap-based). They sort by state › municipality › neighborhood, with the original position as a tiebreaker, so all three give exactly the same output. Top-K uses a min-heap of size $k$. \textbf{What is measured:} the benchmark measures Top-K \emph{by CP} (over the $u=$ \tkU\ distinct CPs). The console command \cod{top}, in contrast, ranks \emph{by municipality} by default (``\cod{top 5}'' gives Hermosillo, Cajeme, Guachochi, León and Juárez, not Mérida); \cod{top 5 cp} is the one that matches the benchmark, and \cod{top 5 municipio en Yucatán} filters by state.
 
-\textbf{Grafo (C).} Cada nodo es un municipio. El archivo no trae coordenadas, así que la vecindad se deduce solo de los CP y \emph{siempre dentro del mismo estado} (la primera versión unía estados distintos con CP consecutivos y daba vecinos absurdos como Mérida--Uxpanapa). Dos reglas: (1) \textbf{zona postal}: los municipios que comparten los tres primeros dígitos del CP (p.\,ej. 973xx) se conectan entre sí; (2) \textbf{contigüidad}: dos municipios con registros consecutivos en el orden por CP y diferencia $\le 300$ se conectan, lo que une zonas vecinas. El peso es $1+|c_A-c_B|$, donde $c$ es el punto medio del rango de CP del municipio; el $+1$ penaliza cada salto extra y hace que ir directo a un vecino de zona cueste menos que dar rodeos. BFS responde ``¿qué municipios están a N saltos?'' con nuestra cola; Dijkstra halla la ruta de menor costo con nuestro min-heap.
+\textbf{Graph (C).} Each node is a municipality. The file has no coordinates, so neighborhood is inferred from the CPs alone and \emph{always within the same state} (the first version joined different states with consecutive CPs and produced absurd neighbors such as Mérida--Uxpanapa). Two rules: (1) \textbf{postal zone}: municipalities that share the first three digits of the CP (e.g.\ 973xx) are connected to each other; (2) \textbf{contiguity}: two municipalities with consecutive records in the CP-sorted catalog and a difference $\le 300$ are connected, which links neighboring zones. The edge weight is $1+|c_A-c_B|$, where $c$ is the midpoint of a municipality's CP range; the $+1$ penalizes every extra hop, so going straight to a zone neighbor costs less than a detour. BFS answers ``which municipalities are within N hops?'' using our own queue; Dijkstra finds the lowest-cost route using our own min-heap.
 
-\textbf{Historial (D).} Las consultas solo leen datos, así que deshacer/rehacer funciona como Atrás/Adelante del navegador, con dos pilas. Una consulta nueva borra la pila de rehacer. El lote pendiente es una cola circular.
+\textbf{History (D).} Queries only read data, so undo/redo works like a browser's Back/Forward buttons, with two stacks. A new query clears the redo stack. The batch of pending queries is a circular queue.
 
-\section{Tabla de complejidad}
-$n$ = filas, $u$ = CP distintos, $k$ = tamaño del resultado o del Top-K, $L$ = largo de un nombre, $|t|$ = largo del texto buscado, $z$ = municipios por zona postal, $V/E$ = nodos/aristas.
+\section{Complexity table}
+$n$ = rows, $u$ = distinct CPs, $k$ = size of the result or of the Top-K, $L$ = length of a name, $|t|$ = length of the searched text, $z$ = municipalities per postal zone, $V/E$ = nodes/edges.
 
 \begin{center}\footnotesize
 \begin{tabularx}{\linewidth}{@{}p{3.9cm}XXl@{}}\toprule
-Operación & Promedio & Peor caso & Espacio\\\midrule
-Arreglo dinámico (agregar) & O(1) amortizado & O($n$) al crecer & O($n$)\\
-Hash: poner/obtener/quitar & O(1) & O($n$) & O(capacidad)\\
-BST insertar/buscar & O(log $n$) & O($n$) con entrada ordenada & O($u$)\\
-AVL insertar/buscar & O(log $u$) & O(log $u$) & O($u$)\\
-AVL consulta por rango & O(log $u+k$) & O(log $u+k$) & ---\\
-Trie: insertar & O($L\cdot(\log\sigma+\sigma)$) & igual & O(nodos)\\
-Trie: autocompletar alfabético($p$) & O($|p|$ + nodos visitados) & igual & ---\\
-\cod{suggest}($p$) con ranking & O($|p|$ + subárbol + $m\log k$) & igual & O($m$)\\
-Trie: difusa($t,d$) & O(nodos sin podar $\cdot|t|$) & O(nodos $\cdot|t|$) & O($|t|$) por nivel\\
-Inserción / mezcla / heap sort & O($n^2$) / O($n\log n$) / O($n\log n$) & O($n^2$) (O($n$) si ya ordenado) / igual / igual & O(1) / O($n$) / O(1)\\
-Top-K con min-heap & O($u\log k$) & O($u\log k$) & O($k$)\\
-Pila / cola circular & O(1) & O($n$) al redimensionar & O($n$)\\
-Construir grafo & O($n\log n+\sum z^2$) & --- & O($V+E$)\\
+Operation & Average & Worst case & Space\\\midrule
+Dynamic array append & O(1) amortized & O($n$) when it grows & O($n$)\\
+Hash table put/get/remove & O(1) & O($n$) & O(capacity)\\
+BST insert/search & O(log $n$) & O($n$) with sorted input & O($u$)\\
+AVL insert/search & O(log $u$) & O(log $u$) & O($u$)\\
+AVL range query & O(log $u+k$) & O(log $u+k$) & ---\\
+Trie insert & O($L\cdot(\log\sigma+\sigma)$) & same & O(nodes)\\
+Trie alphabetical autocomplete($p$) & O($|p|$ + nodes visited) & same & ---\\
+\cod{suggest}($p$), ranked & O($|p|$ + subtree + $m\log k$) & same & O($m$)\\
+Trie fuzzy($t,d$) & O(unpruned nodes $\cdot|t|$) & O(nodes $\cdot|t|$) & O($|t|$) per level\\
+Insertion / merge / heap sort & O($n^2$) / O($n\log n$) / O($n\log n$) & O($n^2$) (O($n$) if already sorted) / same / same & O(1) / O($n$) / O(1)\\
+Top-K with min-heap & O($u\log k$) & O($u\log k$) & O($k$)\\
+Stack / circular queue & O(1) & O($n$) when resizing & O($n$)\\
+Build graph & O($n\log n+\sum z^2$) & --- & O($V+E$)\\
 BFS / Dijkstra & O($V+E$) / O($(V+E)\log V$) & --- & O($V$)\\
-Fuerza bruta (CP, rango, prefijo) / difusa & O($n$) / O($n\cdot L\cdot|t|$) por consulta & --- & ---\\\bottomrule
+Brute force (CP, range, prefix) / fuzzy & O($n$) / O($n\cdot L\cdot|t|$) per query & --- & ---\\\bottomrule
 \end{tabularx}\end{center}
-En corto: con una tabla hash, buscar suele costar uno o dos sondeos si la tabla no está muy llena; al llenarse, el sondeo lineal empeora mucho más que el doble hashing porque las claves se amontonan. Por eso paramos en 60\% de carga (sección 4.3).
+In short: with a hash table, a lookup usually takes one or two probes if the table is not too full. When the table fills up, linear probing gets much worse than double hashing because keys pile up in long clusters. That is why we stop at 60\% full (section 4.3).
 
 \section{Benchmark}
-Reportamos el tiempo promedio por consulta sobre un lote (con \cod{perf\_counter}) y la memoria pico con \cod{tracemalloc}. Todo sale del catálogo oficial (159,591 filas) con $n=$ 1,000 / 10,000 / 50,000 / completo (\cod{benchmark\_oficial.csv}, generado por \cod{benchmarks/run\_benchmarks.py --memoria}). Es una corrida en una máquina, sin desviación estándar.
+We report the average time per query over a batch of queries (measured with \cod{perf\_counter}). Memory is the peak measured with \cod{tracemalloc}. All numbers come from the official catalog (159,591 rows) using $n=$ 1,000 / 10,000 / 50,000 / full (\cod{benchmark\_oficial.csv}, produced by \cod{benchmarks/run\_benchmarks.py --memoria}). They come from one run on one machine, with no standard deviation.
 
-\subsection{Índice contra fuerza bruta (ms por consulta: fuerza bruta $\to$ índice)}
+\subsection{Index vs.\ brute force (ms per query: brute force $\to$ index)}
 \begin{center}\footnotesize
 \begin{tabular}{@{}lrrrrr@{}}\toprule
-Consulta & $n=1{,}000$ & $n=10{,}000$ & $n=50{,}000$ & $n=159{,}591$ & Aceleración\\\midrule
+Query & $n=1{,}000$ & $n=10{,}000$ & $n=50{,}000$ & $n=159{,}591$ & Speed-up\\\midrule
 \filasTabQuery
 \bottomrule\end{tabular}\end{center}
-La fuerza bruta crece en línea recta con $n$ (las irregularidades, p.\,ej. CP exacto en 50,000, son ruido de una sola corrida). El hash se mantiene plano y el trie casi, porque su costo depende del largo del prefijo y no del número de filas (Figura 1). El rango mejora menos porque el resultado crece con $n$. Con $n=1{,}000$ el trie empata con el recorrido: un índice no vale la pena con datos muy chicos.
+Brute force grows in a straight line with $n$ (irregularities, e.g.\ exact CP at 50,000, are single-run noise). The hash stays flat and the trie is almost flat, because its cost depends on the length of the prefix, not on the number of rows (Figure 1). The range query improves less because the result itself grows with $n$. With $n=1{,}000$ the trie ties with the scan, so an index does not pay off on very small data.
 
 \begin{figure}[H]\centering
 \includegraphics[width=0.49\linewidth]{figuras/cp_exacto.png}\hfill\includegraphics[width=0.49\linewidth]{figuras/rango_300.png}\\
 \includegraphics[width=0.49\linewidth]{figuras/autocompletar.png}\hfill\includegraphics[width=0.49\linewidth]{figuras/fuzzy_d1.png}
-\caption{Fuerza bruta contra índice: CP exacto, rango, autocompletado alfabético y difusa (ms por consulta, ejes log).}
+\caption{Brute force vs.\ index: exact CP, range, alphabetical autocomplete and fuzzy search (ms per query, log axes).}
 \end{figure}
 
-\subsection{Costo de construir y cuándo se paga}
+\subsection{Build cost and when it pays off}
 \begin{center}\sx
 \begin{tabular}{@{}lrl@{}}\toprule
-Índice ($n=159{,}591$) & Tiempo de construcción & Consultas para recuperarlo\\\midrule
+Index ($n=159{,}591$) & Build time & Queries needed to recover it\\\midrule
 Hash & \buildHash\ s & \payHash\\
 AVL & \buildAVL\ s & \payAVL\\
-Trie (por nombre) & \buildTrie\ s & \payTrieAuto\ (autocompletar) / \payTrieFuzzy\ (difusa)\\
+Trie (by name) & \buildTrie\ s & \payTrieAuto\ (autocomplete) / \payTrieFuzzy\ (fuzzy)\\
 \bottomrule\end{tabular}\end{center}
-El trie es el índice caro: tarda \buildRatio$\times$ más que el hash. Aun así, para la búsqueda difusa se paga en la cuarta consulta, porque un recorrido de fuerza bruta tarda cerca de \bruteFuzzySeg\ s. A eso se suman, al arrancar la consola, el trie de palabras ($\approx$4 s) y el grafo ($\approx$1.5 s); por eso hay un calentamiento antes del primer prompt. Memoria pico al construir los tres índices: \memA\ MB (1,000 filas), \memB\ MB (10,000), \memC\ MB (50,000) y \memD\ MB (completo), casi todo del trie (un objeto por nodo).
+The trie is the expensive index: it takes \buildRatio$\times$ longer to build than the hash. Still, for fuzzy search it pays for itself by the fourth query, because one brute-force scan takes about \bruteFuzzySeg\ s. On top of that, when the console starts, the word trie ($\approx$4 s) and the graph ($\approx$1.5 s) are built, which is why there is a warm-up before the first prompt. Peak memory when building all three indexes: \memA\ MB (1,000 rows), \memB\ MB (10,000), \memC\ MB (50,000) and \memD\ MB (full), almost all of it from the trie (one object per node).
 
-\subsection{Ordenamientos, colisiones, Top-K y árboles}
-\textbf{Ordenamientos (segundos).} Inserción es O($n^2$): \insA\ s con 1,000 filas y \insB\ s con 10,000 (\insRatio$\times$ más para 10$\times$ las filas), así que solo se corrió hasta 10,000. Mezcla y heap sort crecen como $n\log n$. Con el catálogo completo, los nuestros son \mergeVsSorted$\times$ (mezcla) y \heapVsSorted$\times$ (heap) más lentos que \cod{sorted()} de Python: es Python puro contra C, no el algoritmo. Desde 50,000 filas el heap sort es el más lento de los nuestros.
+\subsection{Sorting, collisions, Top-K and trees}
+\textbf{Sorting (seconds).} Insertion sort is O($n^2$): it took \insA\ s with 1,000 rows and \insB\ s with 10,000 (\insRatio$\times$ more for 10$\times$ the rows), so we only ran it up to 10,000. Merge sort and heap sort grow like $n\log n$. With the full catalog, ours are \mergeVsSorted$\times$ (merge) and \heapVsSorted$\times$ (heap) slower than Python's \cod{sorted()}: pure Python versus C, not the algorithm. From 50,000 rows up, heap sort is the slower of our two.
 \begin{center}\footnotesize
 \begin{tabular}{@{}rrrrr@{}}\toprule
-$n$ & \cod{sorted()} (C, referencia) & Mezcla propia & Heap propio & Inserción propia\\\midrule
+$n$ & \cod{sorted()} (C, reference) & Our merge & Our heap & Our insertion\\\midrule
 \filasTabSort
 \bottomrule\end{tabular}\end{center}
-\textbf{Colisiones} (Figura 2; sondeos extra al buscar una clave ausente). Al 60\% de carga, el máximo que permitimos, el doble hashing necesita \colDblSesenta\ sondeos extra, el cuadrático \colQuaSesenta\ y el lineal \colLinSesenta. Al 90\%, el lineal sube a \colLinNoventa\ contra \colDblNoventa\ del doble hashing, y su peor inserción toma \colInsLin\ sondeos contra \colInsDbl. Por eso fijamos la carga máxima en 0.6.
+\textbf{Collisions} (Figure 2; extra probes when searching for a key that is not in the table). At 60\% full, the maximum we allow, double hashing needs \colDblSesenta\ extra probes, quadratic \colQuaSesenta\ and linear \colLinSesenta. At 90\% full, linear jumps to \colLinNoventa\ against \colDblNoventa\ for double hashing, and its worst insertion takes \colInsLin\ probes against \colInsDbl. This is why we set the maximum load at 0.6.
 
-\textbf{Top-K por CP} ($u=$ \tkU). Con $k=10$ el heap tarda \tkHeapTen\ ms, contra \tkMergeTen\ ms de ordenar todo con nuestra mezcla, y usa $\approx$1 KB extra contra \tkMemMerge\ MB. Pero \cod{sorted()} (en C) hace lo mismo en \tkSortedTen\ ms. Con $k=10{,}000$ (cerca de $u$) el heap pierde: \tkHeapBig\ ms contra \tkMergeBig\ ms. El heap solo conviene mientras $k\ll u$. (La consola, con \cod{top} por municipio, recorre solo 2,478 conteos y responde en menos de 1 ms.)
+\textbf{Top-K by CP} ($u=$ \tkU). With $k=10$ the heap takes \tkHeapTen\ ms, against \tkMergeTen\ ms for sorting everything with our merge sort, and it uses about 1 KB of extra memory against \tkMemMerge\ MB. But Python's \cod{sorted()} (written in C) does the same job in \tkSortedTen\ ms. When $k=10{,}000$ (close to $u$), the heap loses: \tkHeapBig\ ms against \tkMergeBig\ ms. The heap is only a good choice while $k\ll u$. (The console's \cod{top} by municipality scans only 2,478 counts and answers in under 1 ms.)
 
-\textbf{Árboles con entrada ordenada.} Insertamos 10,000 claves crecientes. El BST se volvió lista (altura 10,000) y tardó \bstSortedBuild\ s; el AVL quedó en altura \avlSortedH\ y tardó \avlSortedBuild\ s (\avlSortedFast$\times$ más rápido) con \avlRot\ rotaciones, y respondió rangos \rangeRatio$\times$ más rápido (\avlSortedRange\ ms contra \bstSortedRange\ ms). Con entrada aleatoria el BST construye \bstFaster$\times$ más rápido (\bstRandBuild\ s contra \avlRandBuild\ s) pero su altura (\bstRandH) es casi el doble de la del AVL (\avlRandH).
+\textbf{Trees with sorted input.} We inserted 10,000 keys in increasing order. The BST became a linked list (height 10,000) and took \bstSortedBuild\ s to build. The AVL stayed at height \avlSortedH\ and built in \avlSortedBuild\ s (\avlSortedFast$\times$ faster) with \avlRot\ rotations, and answered range queries \rangeRatio$\times$ faster (\avlSortedRange\ ms vs.\ \bstSortedRange\ ms). With random input the BST builds \bstFaster$\times$ faster (\bstRandBuild\ s vs.\ \avlRandBuild\ s), but its height (\bstRandH) is almost double the AVL's (\avlRandH).
 
-\textbf{Grafo} (catálogo completo): \grafoNota{} (nodos y aristas, solo dentro del mismo estado), construido en \grafoBuild\ s. BFS a 2 y 4 saltos tarda \grafoBFSa\ y \grafoBFSb\ ms; Dijkstra, \grafoDij\ ms por consulta. Con la versión anterior (CP consecutivos entre estados) eran 2,509 aristas. Ejemplo: desde ``Mérida, Yucatán'' hay 15 vecinos a 1 salto (Progreso, Umán, Kanasín, Conkal, Hunucmá…) y 17 municipios a $\le 2$ saltos, todos de Yucatán; la ruta a Valladolid tiene 10 saltos (antes 75).
+\textbf{Graph} (full catalog): \grafoNodos\ nodes and \grafoAristas\ edges (same state only), built in \grafoBuild\ s. BFS at 2 and 4 hops takes \grafoBFSa\ and \grafoBFSb\ ms; Dijkstra takes \grafoDij\ ms per query. The previous version (consecutive CPs across states) had 2,509 edges. Example: from ``Mérida, Yucatán'' there are 15 neighbors at 1 hop (Progreso, Umán, Kanasín, Conkal, Hunucmá…) and 17 municipalities within $\le 2$ hops, all in Yucatán; the route to Valladolid takes 10 hops (it used to take 75).
 
 \begin{figure}[H]\centering
 \includegraphics[width=0.49\linewidth]{figuras/colisiones_fallo.png}\hfill\includegraphics[width=0.49\linewidth]{figuras/topk_k.png}\\
 \includegraphics[width=0.49\linewidth]{figuras/arbol_altura.png}\hfill\includegraphics[width=0.49\linewidth]{figuras/amortizacion.png}
-\caption{Arriba: colisiones (sondeos extra contra carga) y Top-K (ms contra $k$). Abajo: altura de BST y AVL, y consultas necesarias para pagar cada índice.}
+\caption{Top: collisions (extra probes vs.\ load factor) and Top-K (ms vs.\ $k$). Bottom: height of BST and AVL, and queries needed to pay off each index.}
 \end{figure}
 
-\section{Boosters elegidos}
-Elegimos dos: el árbol AVL con rotaciones (comparado con el BST simple en la sección 4.3: altura \avlSortedH\ contra 10,000) y la búsqueda difusa con el trie.
+\section{Chosen boosters}
+We chose two: the AVL tree with rotations (compared with the plain BST on sorted input in section 4.3: height \avlSortedH\ vs.\ 10,000) and fuzzy search with the trie.
 
-Para la difusa bajamos por el trie y guardamos una fila de la tabla de distancia de edición en cada nodo. Si ningún valor de esa fila puede quedar a distancia $\le d$, saltamos toda la rama. Usamos Damerau-Levenshtein (versión OSA), donde intercambiar dos letras vecinas cuesta 1. Como el intercambio mira dos filas atrás, solo podamos cuando el mínimo de la fila $i$ es mayor que $d$ y el de la fila $i-1$ es al menos $d$ (la prueba está en el docstring de \cod{trie.py}; comprobamos el resultado contra fuerza bruta en \cod{tests/}).
+For fuzzy search, we walk down the trie and keep one row of the edit-distance table at each node. If no value in that row can be within distance $d$, we skip the whole branch. We use Damerau-Levenshtein (the OSA version), where swapping two neighboring letters costs 1. Because a swap looks two rows back, we only prune a branch when the minimum of row $i$ is greater than $d$ and the minimum of row $i-1$ is at least $d$ (the proof is in the docstring of \cod{trie.py}; we checked the result against brute force in \cod{tests/}).
 
-\textbf{Por nombre y por palabra.} El nombre completo no basta: ``chuburna'' no es el nombre de ninguna colonia (existen ``Chuburná de Hidalgo'', ``Chuburna Inn''…), por eso la primera versión devolvía 0 resultados y ``merdia'' no hallaba ``Mérida Centro''. Ahora \cod{fuzzy\_search} compara el término con el nombre completo (trie principal) y, si es de una palabra, con cada \emph{palabra} (trie de palabras). Resultados con el catálogo oficial: \cod{fuzzy chuburna} $\to$ la palabra \cod{chuburna} en 30 asentamientos; \cod{fuzzy merdia en Yucatán} $\to$ \cod{merida} (Mérida Centro, CP 97000). Un texto de varias palabras (``merida cenro'') se compara con el nombre completo.
+\textbf{By name and by word.} The full name is not enough: ``chuburna'' is not the name of any neighborhood (there are ``Chuburná de Hidalgo'', ``Chuburna Inn''…), so the first version returned 0 results and ``merdia'' did not find ``Mérida Centro''. Now \cod{fuzzy\_search} compares the term with the full name (main trie) and, if it is a single word, with every \emph{word} (word trie). Results on the official catalog: \cod{fuzzy chuburna} $\to$ the word \cod{chuburna} in 30 settlements; \cod{fuzzy merdia en Yucatán} $\to$ \cod{merida} (Mérida Centro, CP 97000). A multi-word text (``merida cenro'') is compared with the full name.
 
 \begin{center}\sx
 \begin{tabular}{@{}lrr@{}}\toprule
-Tipo de error (casos) & Levenshtein clásico & Damerau (elegida)\\\midrule
-Letras intercambiadas (``merdia''$\to$``merida''; \casosTrans) & \recallTransLev\% encontrado con $d=1$ & \recallTransDam\%\\
-Sustitución (\casosSust) & 100\% & 100\%\\\bottomrule
+Typing mistake (cases) & Classic Levenshtein & Damerau (our choice)\\\midrule
+Swapped letters (``merdia''$\to$``merida''; \casosTrans) & \recallTransLev\% found at $d=1$ & \recallTransDam\%\\
+Substitution (\casosSust) & 100\% & 100\%\\\bottomrule
 \end{tabular}\end{center}
-Con el catálogo completo, la difusa por nombre tarda \cifraFuzzyOwn\ ms contra \cifraFuzzyBrute\ ms de la fuerza bruta (benchmark). La difusa por palabra, medida en la consola (una corrida), toma $\approx$4 ms contra $\approx$3 s ($\approx$600$\times$). No implementamos los otros dos boosters (caché LRU e índice en archivo).
+On the full catalog, fuzzy search by name takes \cifraFuzzyOwn\ ms against \cifraFuzzyBrute\ ms for brute force (benchmark). Fuzzy search by word, measured in the console (one run), takes $\approx$4 ms against $\approx$3 s ($\approx$600$\times$). We did not implement the other two boosters (LRU cache and file-based index).
 
-\section{Limitaciones y mejoras}
+\section{Limitations and improvements}
 \begin{center}\footnotesize
 \begin{tabularx}{\linewidth}{@{}XX@{}}\toprule
-Limitación & Qué haríamos\\\midrule
-Top-K: con el catálogo completo el heap apenas iguala a la línea base (\cifraTopOwn\ contra \cifraTopBrute\ ms) y es más lento con $n$ chico, porque \cod{sorted()} y \cod{dict} están escritos en C. & Aceptarlo y reportarlo: medimos cómo crece el tiempo, no la constante. Nuestra ventaja es la escala y la memoria.\\
-El trie por nombre tarda \buildTrie\ s en construirse y usa casi toda la memoria (\memD\ MB); el de palabras suma $\approx$4 s al arrancar. & Un trie comprimido (radix) para tener menos nodos.\\
-El grafo aproxima la vecindad con los CP: no hay aristas entre estados (``Mérida $\to$ Hermosillo'' da ``No hay camino'') y dentro de un estado las rutas largas son casi una cadena. El peso no son kilómetros. & Usar coordenadas o colindancias reales si las conseguimos.\\
-La difusa usa OSA, compara nombre completo o palabra suelta, sin similitud de teclado ni fonética; el \cod{auto} ordenado recorre todo el subárbol del prefijo. & Distancia ponderada; limitar el ranking a un tope de candidatos.\\
-Todo vive en memoria; una sola corrida en una máquina; sin caché LRU ni índice en archivo. & Índice en disco; repetir el benchmark con desviación estándar; caché LRU (hash + lista doble) midiendo aciertos.\\\bottomrule
+Limitation & What we would do\\\midrule
+Top-K: on the full catalog the heap barely matches the baseline (\cifraTopOwn\ vs.\ \cifraTopBrute\ ms) and is slower with smaller $n$, because \cod{sorted()} and \cod{dict} are written in C. & Accept it and report it honestly: we measured how time grows, not the constant. Our advantage is in scaling and in memory.\\
+The name trie takes \buildTrie\ s to build and uses most of the \memD\ MB of memory; the word trie adds $\approx$4 s at startup. & Use a compressed trie (radix tree) to have fewer nodes.\\
+The graph approximates neighborhood with CPs: there are no edges between states (``Mérida $\to$ Hermosillo'' returns ``No path'') and inside a state long routes are almost a chain. The weight is not kilometers. & Use real coordinates or borders if we can get them.\\
+Fuzzy search uses OSA and compares the full name or a single word, with no keyboard or sound similarity; ranked \cod{auto} walks the whole subtree under the prefix. & Use a weighted distance; cap the number of candidates that get ranked.\\
+Everything lives in memory; one run on one machine; no LRU cache or file-based index. & Add a disk index; repeat the benchmark with standard deviation; add an LRU cache (hash + doubly linked list) and measure its hit rate.\\\bottomrule
 \end{tabularx}\end{center}
-\textbf{Ronda sorpresa.} \emph{Datos sucios:} el cargador ya limpia y cuenta filas rotas. \emph{Duplicados:} usar \cod{--dedup}; si no, la consulta por CP devuelve todas las filas. \emph{Más tamaño:} \cod{--sintetico 1000000}; hash y AVL deberían construirse casi en tiempo lineal y el trie será el cuello de botella en tiempo y memoria. \emph{Consulta nueva:} un método en \cod{engine.py} y un comando en \cod{cli.py}.
+\textbf{Surprise round.} \emph{Dirty data:} the loader already cleans values and counts broken rows. \emph{Duplicates:} use \cod{--dedup}; otherwise the CP query returns all the rows. \emph{Larger size:} \cod{--sintetico 1000000}; the hash and the AVL should build in roughly linear time, and the trie will be the bottleneck in time and memory. \emph{New query type:} add one method in \cod{engine.py} and one command in \cod{cli.py}.
 
-\section*{Apéndice: bitácora de IA}
-Usamos Claude (Anthropic) como asistente de IA durante el proyecto. La mayor parte de la primera versión del código, de las pruebas y del script de benchmark se generó con Claude a partir de nuestros requisitos; también ayudó con las mejoras posteriores y con este reporte. La tabla registra cada uso (la bitácora completa está en \cod{docs/bitacora\_ia.md}).
+\section*{Appendix: AI Log}
+We used Claude (Anthropic) as an AI assistant during the project. Most of the first version of the code, the tests and the benchmark script was generated with Claude from our requirements, and it also helped with later improvements and with this report. The table below records each use (the full log, in Spanish, is in \cod{docs/bitacora\_ia.md}).
 \begin{center}\scriptsize
 \begin{tabularx}{\linewidth}{@{}p{1.45cm}XXX@{}}\toprule
-Fecha & Qué pedimos a Claude & Qué obtuvimos & Qué se verificó\\\midrule
-2026-11-23 & Primera versión del repositorio: módulos A--D, script de benchmark, README y pruebas & Paquete \cod{meridasearch/}, benchmark, documentos y 52 pruebas & 52/52 pruebas pasan\\
-2026-11-24 & Mejoras: difusa con letras intercambiadas (Damerau), Top-K más justo, análisis de cuándo se paga cada índice, comparación de colisiones & Código en \cod{text.py}, \cod{trie.py}, \cod{hashtable.py}, \cod{run\_benchmarks.py}; 10 pruebas nuevas (62) & Poda del trie comprobada contra fuerza bruta; benchmark con el catálogo oficial\\
-2026-11-26 & Escribir el reporte en español desde el repositorio y \cod{benchmark.csv}; ajustarlo a 6 páginas, simplificar el lenguaje y traducirlo al inglés & Texto, tablas y gráficas; reporte final (5 páginas + apéndice) & Números comparados con \cod{benchmark.csv}; 62/62 pruebas; se corrigió la frase sobre el \cod{dict} del cargador\\
-2026-12-02 & Arreglar las consultas de la demo (difusa por palabra, \cod{auto} por frecuencia, \cod{top} por estado), reconstruir el grafo, actualizar README, bitácora y este reporte & Cambios en \cod{engine.py}, \cod{cli.py}, \cod{graph.py}, \cod{brute.py}; 18 pruebas nuevas (80); reporte actualizado & 80/80 pruebas pasan; benchmark vuelto a correr con el catálogo oficial (159,591 filas); salidas de la demo revisadas contra el archivo\\\bottomrule
+Date & What we asked Claude & What we got & What was checked\\\midrule
+2026-11-23 & First version of the repository: modules A--D, benchmark script, README and tests & The \cod{meridasearch/} package, benchmark script, documents and 52 tests & 52/52 tests pass\\
+2026-11-24 & Improvements: fuzzy search with swapped letters (Damerau), a fairer Top-K, break-even analysis, comparison of collision strategies & Code in \cod{text.py}, \cod{trie.py}, \cod{hashtable.py}, \cod{run\_benchmarks.py}; 10 new tests (62 in total) & Trie pruning checked against brute force; benchmark run with the official catalog\\
+2026-11-26 & Write the Spanish report from the repository and \cod{benchmark.csv}; fit it to 6 pages, simplify the language and translate it to English & Text, tables and charts; final report (5 pages + appendix) & Numbers compared with \cod{benchmark.csv}; 62/62 tests pass; wording about the loader's \cod{dict} corrected\\
+2026-12-02 & Fix the demo queries (fuzzy by word, \cod{auto} by frequency, \cod{top} by state), rebuild the graph, update the README, AI log and this report & Changes in \cod{engine.py}, \cod{cli.py}, \cod{graph.py}, \cod{brute.py}; 18 new tests (80 in total); updated report & 80/80 tests pass; benchmark rerun on the official catalog (159,591 rows); demo outputs checked against the file\\\bottomrule
 \end{tabularx}\end{center}
 \begin{center}\sx
 \begin{tabular}{@{}ll@{}}\toprule
-Integrante & Módulo que explica en la defensa\\\midrule
-Hugo Benjamín Balam Domínguez & Módulo A -- arreglo dinámico y tabla hash; Módulo B -- ordenamientos y Top-K\\
-Shermie Zacarías Absalón & Módulo A -- BST y árbol AVL; Módulo C -- grafo (BFS, Dijkstra)\\
-Luis Gerardo Escalante Velázquez & Módulo A -- trie, autocompletado y difusa; Módulo D -- pila y cola\\\bottomrule
+Team member & Module they explain in the defense\\\midrule
+Hugo Benjamín Balam Domínguez & Module A -- dynamic array and hash table; Module B -- sorting and Top-K\\
+Shermie Zacarías Absalón & Module A -- BST and AVL tree; Module C -- graph (BFS, Dijkstra)\\
+Luis Gerardo Escalante Velázquez & Module A -- trie, autocomplete and fuzzy search; Module D -- stack and queue\\\bottomrule
 \end{tabular}\end{center}
-\textbf{Reglas del equipo:} (1) anotar cada uso de IA; (2) nadie entrega código que no pueda explicar; (3) toda cifra del reporte sale de nuestra corrida de \cod{benchmarks/run\_benchmarks.py} con el archivo oficial (aquí: \cod{docs/reporte/benchmark\_oficial.csv}, regenerable con \cod{generar\_cifras.py}).
+\textbf{Team rules:} (1) write down every use of AI; (2) nobody submits code they cannot explain; (3) every number in the report comes from our own run of \cod{benchmarks/run\_benchmarks.py} with the official file (here: \cod{docs/reporte/benchmark\_oficial.csv}, regenerable with \cod{generar\_cifras.py}).
 
-\textbf{Acceso al repositorio} (incluye el README): \url{https://github.com/absalonshermie/Project-M-ridaSearch.git}
+\textbf{Repository access} (includes the README): \url{https://github.com/absalonshermie/Project-M-ridaSearch.git}
 \end{document}

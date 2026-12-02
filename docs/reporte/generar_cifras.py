@@ -1,5 +1,5 @@
-"""Genera cifras.tex (macros y filas de tablas) a partir de benchmark_oficial.csv, para que
-TODA cifra del reporte salga de la corrida con el catálogo oficial. Uso:
+"""Generates cifras.tex (macros and table rows) from benchmark_oficial.csv so that EVERY number
+in the report comes from the run on the official catalog. Usage:
     python docs/reporte/generar_cifras.py [benchmark.csv]  &&  cd docs/reporte && pdflatex main.tex
 """
 import csv
@@ -45,11 +45,11 @@ def sig(x):
 out = []
 M = lambda name, val: out.append("\\newcommand{\\%s}{%s}" % (name, val))
 sizes = [1000, 10000, 50000, 159591]
-Q = [("cp_exacto", "CP exacto (hash)", "fuerza bruta (scan)", "tabla hash propia", "cifraCP"),
-     ("rango_300", "Rango de 300 CP (AVL)", "fuerza bruta (scan)", "AVL propio", "cifraRango"),
-     ("autocompletar", "Autocompletado alfab. (trie)", "fuerza bruta (scan)", "trie propio", "cifraAuto"),
-     ("fuzzy_d1", "Difusa $d=1$ (trie)", "fuerza bruta (Damerau x fila)", "trie podado (Damerau)", "cifraFuzzy"),
-     ("top10_cp", "Top-10 por CP (heap)", "fuerza bruta (dict + sorted)", "heap propio (sobre índice)", "cifraTop")]
+Q = [("cp_exacto", "Exact CP (hash)", "fuerza bruta (scan)", "tabla hash propia", "cifraCP"),
+     ("rango_300", "300-CP range (AVL)", "fuerza bruta (scan)", "AVL propio", "cifraRango"),
+     ("autocompletar", "Autocomplete, alphabetical (trie)", "fuerza bruta (scan)", "trie propio", "cifraAuto"),
+     ("fuzzy_d1", "Fuzzy $d=1$ (trie)", "fuerza bruta (Damerau x fila)", "trie podado (Damerau)", "cifraFuzzy"),
+     ("top10_cp", "Top-10 by CP (heap)", "fuerza bruta (dict + sorted)", "heap propio (sobre índice)", "cifraTop")]
 rows = []
 for exp, label, brute, own, mac in Q:
     cells = [label]
@@ -121,7 +121,9 @@ M("avlSortedH", "%.0f" % a("arbol_altura", "AVL, entrada ORDENADA"))
 
 M("grafoBuild", "%.2f" % f("grafo", N, "construccion"))
 nota = NOTAS[("grafo", str(N), "construccion")]
-M("grafoNota", nota)
+_nodos, _aristas = nota.replace(",", "").split()[0], nota.split()[2]
+M("grafoNodos", "{:,}".format(int(_nodos)))
+M("grafoAristas", "{:,}".format(int(_aristas)))
 M("grafoBFSa", "%.3f" % f("grafo", N, "BFS 2 saltos"))
 M("grafoBFSb", "%.3f" % f("grafo", N, "BFS 4 saltos"))
 M("grafoDij", "%.2f" % f("grafo", N, "Dijkstra"))

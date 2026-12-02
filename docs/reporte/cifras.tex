@@ -14,11 +14,11 @@
 \newcommand{\cifraTop}{1.15}
 \newcommand{\cifraTopBrute}{28.1}
 \newcommand{\cifraTopOwn}{24.4}
-\newcommand{\filasTabQuery}{CP exacto (hash) & 0.028 $\to$ 0.0016 & 0.59 $\to$ 0.0017 & 8.90 $\to$ 0.0070 & 4.20 $\to$ 0.0045 & 936$\times$ \\
-Rango de 300 CP (AVL) & 0.053 $\to$ 0.0077 & 0.72 $\to$ 0.045 & 2.55 $\to$ 0.16 & 4.93 $\to$ 0.40 & 12.2$\times$ \\
-Autocompletado alfab. (trie) & 0.050 $\to$ 0.036 & 0.88 $\to$ 0.061 & 11.3 $\to$ 0.067 & 7.89 $\to$ 0.066 & 120$\times$ \\
-Difusa $d=1$ (trie) & 31.1 $\to$ 1.32 & 345 $\to$ 1.93 & 1,769 $\to$ 4.18 & 3,181 $\to$ 2.00 & 1,589$\times$ \\
-Top-10 por CP (heap) & 0.76 $\to$ 1.26 & 5.60 $\to$ 6.07 & 23.2 $\to$ 19.6 & 28.1 $\to$ 24.4 & 1.15$\times$ \\}
+\newcommand{\filasTabQuery}{Exact CP (hash) & 0.028 $\to$ 0.0016 & 0.59 $\to$ 0.0017 & 8.90 $\to$ 0.0070 & 4.20 $\to$ 0.0045 & 936$\times$ \\
+300-CP range (AVL) & 0.053 $\to$ 0.0077 & 0.72 $\to$ 0.045 & 2.55 $\to$ 0.16 & 4.93 $\to$ 0.40 & 12.2$\times$ \\
+Autocomplete, alphabetical (trie) & 0.050 $\to$ 0.036 & 0.88 $\to$ 0.061 & 11.3 $\to$ 0.067 & 7.89 $\to$ 0.066 & 120$\times$ \\
+Fuzzy $d=1$ (trie) & 31.1 $\to$ 1.32 & 345 $\to$ 1.93 & 1,769 $\to$ 4.18 & 3,181 $\to$ 2.00 & 1,589$\times$ \\
+Top-10 by CP (heap) & 0.76 $\to$ 1.26 & 5.60 $\to$ 6.07 & 23.2 $\to$ 19.6 & 28.1 $\to$ 24.4 & 1.15$\times$ \\}
 \newcommand{\buildHash}{1.25}
 \newcommand{\buildAVL}{0.67}
 \newcommand{\buildTrie}{11.6}
@@ -70,7 +70,8 @@ Top-10 por CP (heap) & 0.76 $\to$ 1.26 & 5.60 $\to$ 6.07 & 23.2 $\to$ 19.6 & 28.
 \newcommand{\avlRandH}{16}
 \newcommand{\avlSortedH}{14}
 \newcommand{\grafoBuild}{1.66}
-\newcommand{\grafoNota}{2478 nodos, 10406 aristas}
+\newcommand{\grafoNodos}{2,478}
+\newcommand{\grafoAristas}{10,406}
 \newcommand{\grafoBFSa}{0.075}
 \newcommand{\grafoBFSb}{0.107}
 \newcommand{\grafoDij}{0.99}
